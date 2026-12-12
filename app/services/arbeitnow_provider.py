@@ -26,6 +26,52 @@ from app.utils.config import (
 )
 
 
+_US_TARGET_HINTS = {
+    "usa",
+    "united states",
+    "austin",
+    "texas",
+    "tx",
+    "california",
+    "new york",
+    "seattle",
+    "boston",
+    "chicago",
+    "san francisco",
+}
+_INDIA_TARGET_HINTS = {"india", "bangalore", "bengaluru", "pune", "mumbai", "delhi", "hyderabad", "chennai"}
+_WORLDWIDE_HINTS = {"worldwide", "global", "anywhere", "remote - global"}
+
+
+def is_arbeitnow_location_eligible(item_location: str, is_remote: bool, target_location: str) -> bool:
+    """Verify Arbeitnow listing location/remote eligibility for the user's target market."""
+    loc_query = target_location.strip().lower()
+    item_loc = item_location.strip().lower()
+
+    if not loc_query:
+        return True
+
+    if loc_query in {"remote", "worldwide", "anywhere"}:
+        return is_remote or loc_query in item_loc
+
+    if loc_query in item_loc:
+        return True
+
+    if not is_remote:
+        return False
+
+    # For remote postings, require explicit target-country or worldwide eligibility
+    if any(h in loc_query for h in _US_TARGET_HINTS):
+        return any(
+            h in item_loc
+            for h in ("usa", "united states", "u.s.", "us only", "north america", "worldwide", "global", "anywhere")
+        )
+    if any(h in loc_query for h in _INDIA_TARGET_HINTS):
+        return any(h in item_loc for h in ("india", "apac", "worldwide", "global", "anywhere"))
+
+    return any(h in item_loc for h in _WORLDWIDE_HINTS)
+
+
 class ArbeitnowJobsProvider(JobsProvider):
     """JobsProvider implementation backed by Arbeitnow's public job-board-api."""
 
@@ -108,14 +154,11 @@ class ArbeitnowJobsProvider(JobsProvider):
         if role_tokens and not all(tok in searchable for tok in role_tokens):
             return False
 
-        loc_query = query.location.strip().lower()
-        item_loc = str(item.get("location") or "").lower()
+        loc_query = query.location.strip()
+        item_loc = str(item.get("location") or "")
         is_remote = bool(item.get("remote"))
 
-        if loc_query in {"remote", "worldwide", "anywhere"}:
-            if not is_remote and loc_query not in item_loc:
-                return False
-        elif loc_query and loc_query not in item_loc:
+        if not is_arbeitnow_location_eligible(item_loc, is_remote, loc_query):
             return False
 
         if query.work_mode and query.work_mode.strip().lower() == "remote" and not is_remote:

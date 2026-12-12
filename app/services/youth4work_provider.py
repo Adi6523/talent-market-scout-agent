@@ -62,10 +62,14 @@ class Youth4workJobsProvider(JobsProvider):
             "page": page,
         }
         loc = query.location.strip()
-        if loc and loc.lower() not in {"remote", "worldwide", "anywhere"}:
-            payload["city"] = loc[:100]
+        is_remote_loc = loc.lower() in {"remote", "worldwide", "anywhere"}
+        if loc and not is_remote_loc:
+            city_only = loc.split(",")[0].strip() if "," in loc else loc
+            payload["city"] = city_only[:100]
 
-        if query.work_mode:
+        if is_remote_loc:
+            payload["type"] = "work-from-home"
+        elif query.work_mode:
             mapped_type = _WORK_MODE_TO_YOUTH4WORK_TYPE.get(
                 query.work_mode.strip().lower()
             )

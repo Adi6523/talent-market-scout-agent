@@ -1,0 +1,7 @@
+{
+  "status": "not_generated",
+  "reason": "Zero geographically relevant postings retrieved.",
+  "errors": [
+    "generate_market_brief skipped: 0 unique job postings were retrieved."
+  ]
+}

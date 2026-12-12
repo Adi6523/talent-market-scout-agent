@@ -340,18 +340,31 @@ def execute_search_node(
     if isinstance(raw_plan, dict):
         plan = SearchPlan.model_validate(raw_plan)
     else:
+        selected, _ = select_providers(
+            location=state.get("location") or "",
+            work_mode=state.get("work_mode"),
+            available_providers=active_providers,
+        )
         plan = SearchPlan(
             original_role=(state.get("role") or "").strip(),
             original_location=(state.get("location") or "Remote").strip(),
-            selected_providers=select_providers(
-                location=state.get("location") or "",
-                work_mode=state.get("work_mode"),
-                available_providers=active_providers,
-            ),
+            selected_providers=selected,
         )
 
     outcome = execute_search_plan(plan, active_providers, max_expansion_rounds=2)
     errors.extend(outcome.provider_errors)
+
+    search_metrics = {
+        "total_raw_postings_fetched": outcome.total_raw_postings_fetched,
+        "irrelevant_postings_excluded": outcome.irrelevant_postings_excluded,
+        "duplicates_removed": outcome.duplicate_count,
+        "unique_postings_after_deduplication": outcome.unique_postings_after_deduplication,
+        "truncated_postings_count": outcome.truncated_postings_count,
+        "postings_retained_for_analysis": len(outcome.postings),
+        "expansion_rounds_used": outcome.expansion_rounds_used,
+        "providers_selected": outcome.providers_selected,
+        "providers_skipped_and_reasons": outcome.providers_skipped_and_reasons,
+    }
 
     return {
         "job_postings": [p.model_dump() for p in outcome.postings],
@@ -359,6 +372,7 @@ def execute_search_node(
         "search_history": outcome.search_history,
         "expansion_rounds_used": outcome.expansion_rounds_used,
         "broadening_disclosures": outcome.broadening_disclosures,
+        "search_metrics": search_metrics,
         "errors": errors,
     }
 

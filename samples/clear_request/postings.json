@@ -1,0 +1,38 @@
+[
+  {
+    "title": "Lead Data Analyst",
+    "company": "Target Corporation",
+    "location": "Bangalore",
+    "country": "India",
+    "work_mode": "full-time",
+    "provider": "youth4work",
+    "url": "https://www.cos.youth4work.com/target-corporation/jobs/248694-lead-data-analyst-in-bangalore",
+    "posted_at": "2026-11-09",
+    "skills": [
+      "SQL Server",
+      "Decision Making",
+      "Evaluation",
+      "Governance",
+      "Data Science"
+    ]
+  },
+  {
+    "title": "Sr Data Analyst",
+    "company": "Target Corporation",
+    "location": "Bangalore",
+    "country": "India",
+    "work_mode": "full-time",
+    "provider": "youth4work",
+    "url": "https://www.cos.youth4work.com/target-corporation/jobs/248693-sr-data-analyst-in-bangalore",
+    "posted_at": "2026-11-09",
+    "skills": [
+      "SQL Server",
+      "Automation",
+      "Decision Making",
+      "Econometrics",
+      "Optimization",
+      "Data Analysis",
+      "Statistics"
+    ]
+  }
+]

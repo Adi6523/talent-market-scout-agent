@@ -172,6 +172,15 @@ Run the interactive Phase 1 CLI demo:
 python main.py
 ```
 
+Run both official Phase 9 end-to-end sample scenarios (saves outputs to `samples/clear_request/` and `samples/ambiguous_request/`):
+
+```bash
+python scripts/run_samples.py
+```
+
+- **Sample A (`samples/clear_request/`)**: `"Find Data Analyst jobs in Bangalore, India."` — passes clarity assessment without interruption, plans search, retrieves & deduplicates live postings, runs market analytics, and generates `market_brief.json`, `market_brief.md`, and `run_metadata.json`.
+- **Sample B (`samples/ambiguous_request/`)**: `"Find Engineer jobs in Texas."` — triggers `interrupt()` with Gemini clarifying questions, resumes via `Command(resume=...)` using the same `thread_id`, and saves `clarification_transcript.json`, `market_brief.json`, `market_brief.md`, and `run_metadata.json`.
+
 ---
 
 ## How to Run Tests

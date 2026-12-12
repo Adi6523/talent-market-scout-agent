@@ -1,0 +1,64 @@
+{
+  "executive_summary": "Analysis of the Data Analyst market in Bangalore reveals extremely low job posting volume with only 2 unique postings from a single employer. Essential verified technical skills include Decision Making and SQL Server, while compensation information remains completely unavailable.",
+  "key_insights": [
+    {
+      "insight": "Job demand is highly constrained with minimal unique postings found.",
+      "confidence": "High",
+      "supporting_posting_count": 2,
+      "evidence": "Only 2 unique postings were identified from Target Corporation in the demand analysis.",
+      "metric_source": "demand",
+      "metric_value": 2.0
+    },
+    {
+      "insight": "Compensation data is entirely absent from the analyzed dataset.",
+      "confidence": "High",
+      "supporting_posting_count": 2,
+      "evidence": "Salary disclosure percentage is 0.0 percent with 0 postings containing salary information.",
+      "metric_source": "compensation",
+      "metric_value": 0.0
+    },
+    {
+      "insight": "Decision Making and SQL Server are universally required skills across all analyzed postings.",
+      "confidence": "High",
+      "supporting_posting_count": 2,
+      "evidence": "Both skills appeared in 100 percent of the postings with skills data.",
+      "metric_source": "skills",
+      "metric_value": 100.0
+    }
+  ],
+  "recommendations": {
+    "suggested_job_title": "Data Analyst",
+    "salary_band": null,
+    "top_skills": [
+      "Decision Making",
+      "SQL Server",
+      "Automation",
+      "Data Analysis",
+      "Data Science",
+      "Econometrics",
+      "Evaluation",
+      "Governance",
+      "Optimization",
+      "Statistics"
+    ]
+  },
+  "hiring_outlook": "Hard to fill",
+  "hiring_outlook_reason": "The hiring outlook is hard to fill due to an extremely limited sample size of only 2 postings and zero salary visibility.",
+  "run_notes": {
+    "original_hiring_request": "Find Data Analyst jobs in Bangalore, India.",
+    "clarification_questions_asked": [],
+    "clarification_answers": {},
+    "postings_analysed": 2,
+    "assumptions": [
+      "All volume, compensation, and skill metrics are computed deterministically over deduplicated postings."
+    ],
+    "relevant_limitations": [
+      "Skipped provider 'arbeitnow': Arbeitnow covers Europe/UK/international remote roles and lacks Indian local coverage.",
+      "Expanded role search from 'Data Analyst' to meaningful variants (Business Data Analyst, Data Analytics Specialist) in 'Bangalore, India'.",
+      "Expanded Round 2 to geographically filtered remote listings for 'Bangalore, India'.",
+      "Small sample size (2 < 5 threshold): hiring outlook is directional only.",
+      "No structured salary information available in retrieved postings.",
+      "2 of 2 unique postings lacked a job description."
+    ]
+  }
+}

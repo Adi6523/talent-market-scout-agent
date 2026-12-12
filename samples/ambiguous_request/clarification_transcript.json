@@ -1,0 +1,32 @@
+{
+  "sample_name": "Sample Run B - Ambiguous Request",
+  "original_request": "Find Engineer jobs in Texas.",
+  "thread_id": "33576e76-6d8b-465d-888f-f1cfb2670cfe",
+  "interrupt_occurred": true,
+  "resumed_with_same_thread_id": true,
+  "rounds": [
+    {
+      "round": 1,
+      "thread_id": "33576e76-6d8b-465d-888f-f1cfb2670cfe",
+      "ambiguity_reasons": [
+        "The role 'Engineer' is overly broad and lacks a specific engineering discipline or specialization.",
+        "The location 'Texas' is a large state, making a localized talent market search too broad without a specific city or region."
+      ],
+      "questions_asked": [
+        "What specific engineering discipline or specialization are you hiring for (e.g., Software, Mechanical, Civil)?",
+        "Which city or metropolitan area in Texas should we target for the search?"
+      ],
+      "answers_provided": {
+        "What specific engineering discipline or specialization are you hiring for (e.g., Software, Mechanical, Civil)?": "Software Engineer",
+        "Which city or metropolitan area in Texas should we target for the search?": "Austin, TX"
+      }
+    }
+  ],
+  "final_clarified_fields": {
+    "role": "Software Engineer",
+    "location": "Austin, TX",
+    "seniority": null,
+    "is_clear": true,
+    "clarification_completed": true
+  }
+}

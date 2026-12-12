@@ -1,0 +1,125 @@
+{
+  "sample_name": "Sample Run A - Clear Request",
+  "original_request": "Find Data Analyst jobs in Bangalore, India.",
+  "thread_id": "296c3a66-98f1-4222-b870-b2a724fddb0c",
+  "execution_timestamp": "2026-12-12T16:42:51.618171+00:00",
+  "clarification_required": false,
+  "questions_asked": [],
+  "answers_provided": {},
+  "search_plan": {
+    "original_role": "Data Analyst",
+    "original_location": "Bangalore, India",
+    "title_variations": [
+      "Data Analyst",
+      "Business Data Analyst",
+      "Data Analytics Specialist"
+    ],
+    "location_variations": [
+      "Bangalore, India",
+      "Karnataka, India",
+      "Remote"
+    ],
+    "seniority": null,
+    "work_mode": null,
+    "job_type": "full-time",
+    "date_range": null,
+    "target_posting_count": 20,
+    "selected_providers": [
+      "youth4work"
+    ],
+    "search_queries": [
+      "Data Analyst Bangalore",
+      "Business Data Analyst Bangalore",
+      "Data Analyst Remote India"
+    ],
+    "expansion_strategy": "Start with exact role and location matching on Youth4work. If results are sparse, expand location to include broader Karnataka region and remote listings across India."
+  },
+  "providers_selected": [
+    "youth4work"
+  ],
+  "providers_skipped_and_reasons": {
+    "arbeitnow": "Arbeitnow covers Europe/UK/international remote roles and lacks Indian local coverage."
+  },
+  "total_raw_postings_fetched": 2,
+  "irrelevant_postings_excluded": 0,
+  "invalid_postings_excluded": 0,
+  "duplicates_removed": 0,
+  "unique_postings_after_deduplication": 2,
+  "truncated_postings_count": 0,
+  "postings_retained_for_analysis": 2,
+  "expansion_rounds_used": 2,
+  "compensation_data_availability": {
+    "status": "unavailable",
+    "unavailable_reason": "No structured salary information available in retrieved postings.",
+    "postings_with_salary": 0,
+    "postings_without_salary": 2
+  },
+  "market_analytics_summary": {
+    "unique_postings": 2,
+    "batch_count": 1,
+    "top_employers": [
+      {
+        "employer": "Target Corporation",
+        "count": 2
+      }
+    ],
+    "top_skills": [
+      {
+        "skill": "Decision Making",
+        "count": 2,
+        "percentage": 100.0
+      },
+      {
+        "skill": "SQL Server",
+        "count": 2,
+        "percentage": 100.0
+      },
+      {
+        "skill": "Automation",
+        "count": 1,
+        "percentage": 50.0
+      },
+      {
+        "skill": "Data Analysis",
+        "count": 1,
+        "percentage": 50.0
+      },
+      {
+        "skill": "Data Science",
+        "count": 1,
+        "percentage": 50.0
+      },
+      {
+        "skill": "Econometrics",
+        "count": 1,
+        "percentage": 50.0
+      },
+      {
+        "skill": "Evaluation",
+        "count": 1,
+        "percentage": 50.0
+      },
+      {
+        "skill": "Governance",
+        "count": 1,
+        "percentage": 50.0
+      },
+      {
+        "skill": "Optimization",
+        "count": 1,
+        "percentage": 50.0
+      },
+      {
+        "skill": "Statistics",
+        "count": 1,
+        "percentage": 50.0
+      }
+    ]
+  },
+  "final_brief_generation_status": "generated",
+  "errors_and_limitations": [
+    "Skipped provider 'arbeitnow': Arbeitnow covers Europe/UK/international remote roles and lacks Indian local coverage.",
+    "Expanded role search from 'Data Analyst' to meaningful variants (Business Data Analyst, Data Analytics Specialist) in 'Bangalore, India'.",
+    "Expanded Round 2 to geographically filtered remote listings for 'Bangalore, India'."
+  ]
+}

@@ -51,6 +51,7 @@ class AgentState(TypedDict):
     expansion_rounds_used: int
     duplicate_count: int
     broadening_disclosures: list[str]
+    search_metrics: Optional[dict[str, Any]]
     market_analytics: Optional[dict[str, Any]]
     market_brief: Optional[dict[str, Any]]
     market_brief_json: Optional[str]
@@ -93,6 +94,7 @@ def create_initial_state(
         expansion_rounds_used=0,
         duplicate_count=0,
         broadening_disclosures=[],
+        search_metrics=None,
         market_analytics=None,
         market_brief=None,
         market_brief_json=None,

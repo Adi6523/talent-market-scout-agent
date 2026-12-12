@@ -1,5 +1,13 @@
 """External service abstractions and job provider adapters."""
 
+from app.services.analytics import (
+    analyze_compensation,
+    analyze_demand,
+    analyze_market,
+    analyze_skills,
+    chunk_postings,
+    normalize_skill,
+)
 from app.services.arbeitnow_provider import ArbeitnowJobsProvider
 from app.services.jobs_provider import (
     JobPosting,
@@ -22,4 +30,10 @@ __all__ = [
     "ProviderHTTPError",
     "Youth4workJobsProvider",
     "ArbeitnowJobsProvider",
+    "analyze_demand",
+    "analyze_compensation",
+    "analyze_skills",
+    "analyze_market",
+    "chunk_postings",
+    "normalize_skill",
 ]

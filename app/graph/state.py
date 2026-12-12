@@ -51,6 +51,7 @@ class AgentState(TypedDict):
     expansion_rounds_used: int
     duplicate_count: int
     broadening_disclosures: list[str]
+    market_analytics: Optional[dict[str, Any]]
     messages: Annotated[list[AnyMessage], add_messages]
     errors: list[str]
 
@@ -89,6 +90,7 @@ def create_initial_state(
         expansion_rounds_used=0,
         duplicate_count=0,
         broadening_disclosures=[],
+        market_analytics=None,
         messages=[],
         errors=[],
     )

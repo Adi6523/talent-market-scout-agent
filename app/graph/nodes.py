@@ -12,8 +12,9 @@ from app.graph.state import AgentState
 from app.llm.gemini import get_gemini_llm
 from app.schemas.hiring_request import ClarityAssessment, HiringRequest
 from app.schemas.search_plan import SearchPlan
+from app.services.analytics import analyze_market
 from app.services.arbeitnow_provider import ArbeitnowJobsProvider
-from app.services.jobs_provider import JobsProvider
+from app.services.jobs_provider import JobPosting, JobsProvider
 from app.services.orchestrator import execute_search_plan, select_providers
 from app.services.youth4work_provider import Youth4workJobsProvider
 
@@ -356,5 +357,38 @@ def execute_search_node(
         "search_history": outcome.search_history,
         "expansion_rounds_used": outcome.expansion_rounds_used,
         "broadening_disclosures": outcome.broadening_disclosures,
+        "errors": errors,
+    }
+
+
+def analyze_market_node(
+    state: AgentState,
+    llm: Optional[BaseChatModel] = None,
+) -> dict[str, Any]:
+    """Run Demand, Compensation, and Skills analysis with optional Gemini skill extraction."""
+    raw_postings = state.get("job_postings") or []
+    errors = list(state.get("errors") or [])
+
+    parsed_postings: list[JobPosting] = []
+    for item in raw_postings:
+        try:
+            if isinstance(item, JobPosting):
+                parsed_postings.append(item)
+            elif isinstance(item, dict):
+                parsed_postings.append(JobPosting.model_validate(item))
+        except Exception as exc:
+            errors.append(f"analyze_market_node skipped malformed posting: {exc}")
+
+    resolved_llm = llm
+    if resolved_llm is None and any((p.description or "").strip() for p in parsed_postings):
+        try:
+            resolved_llm = _resolve_llm(None)
+        except Exception as exc:
+            errors.append(f"analyze_market_node LLM unavailable, using deterministic skills: {exc}")
+            resolved_llm = None
+
+    analytics = analyze_market(parsed_postings, llm=resolved_llm, errors=errors)
+    return {
+        "market_analytics": analytics.model_dump(),
         "errors": errors,
     }

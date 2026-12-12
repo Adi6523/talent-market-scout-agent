@@ -16,6 +16,7 @@ from langgraph.graph.state import CompiledStateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
 
 from app.graph.nodes import (
+    analyze_market_node,
     assess_clarity_node,
     clarification_node,
     execute_search_node,
@@ -155,6 +156,7 @@ def build_scout_graph(
     builder.add_node("clarify", clarification_node)
     builder.add_node("plan_search", partial(search_planning_node, llm=llm))
     builder.add_node("execute_search", partial(execute_search_node, providers=providers))
+    builder.add_node("analyze_market", partial(analyze_market_node, llm=llm))
 
     builder.add_edge(START, "intake")
     builder.add_edge("intake", "assess_clarity")
@@ -168,6 +170,7 @@ def build_scout_graph(
         },
     )
     builder.add_edge("plan_search", "execute_search")
-    builder.add_edge("execute_search", END)
+    builder.add_edge("execute_search", "analyze_market")
+    builder.add_edge("analyze_market", END)
 
     return builder.compile(checkpointer=saver)

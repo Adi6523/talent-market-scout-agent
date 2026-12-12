@@ -52,6 +52,9 @@ class AgentState(TypedDict):
     duplicate_count: int
     broadening_disclosures: list[str]
     market_analytics: Optional[dict[str, Any]]
+    market_brief: Optional[dict[str, Any]]
+    market_brief_json: Optional[str]
+    market_brief_markdown: Optional[str]
     messages: Annotated[list[AnyMessage], add_messages]
     errors: list[str]
 
@@ -91,6 +94,9 @@ def create_initial_state(
         duplicate_count=0,
         broadening_disclosures=[],
         market_analytics=None,
+        market_brief=None,
+        market_brief_json=None,
+        market_brief_markdown=None,
         messages=[],
         errors=[],
     )

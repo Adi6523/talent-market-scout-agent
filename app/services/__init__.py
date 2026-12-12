@@ -18,6 +18,13 @@ from app.services.jobs_provider import (
     ProviderRateLimitError,
     ProviderTimeoutError,
 )
+from app.services.market_brief import (
+    BriefValidationError,
+    generate_market_brief,
+    render_market_brief_json,
+    render_market_brief_markdown,
+    validate_brief_against_analytics,
+)
 from app.services.youth4work_provider import Youth4workJobsProvider
 
 __all__ = [
@@ -36,4 +43,9 @@ __all__ = [
     "analyze_market",
     "chunk_postings",
     "normalize_skill",
+    "BriefValidationError",
+    "generate_market_brief",
+    "render_market_brief_json",
+    "render_market_brief_markdown",
+    "validate_brief_against_analytics",
 ]

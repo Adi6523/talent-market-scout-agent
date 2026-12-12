@@ -20,6 +20,7 @@ from app.graph.nodes import (
     assess_clarity_node,
     clarification_node,
     execute_search_node,
+    generate_market_brief_node,
     intake_node,
     search_planning_node,
 )
@@ -157,6 +158,7 @@ def build_scout_graph(
     builder.add_node("plan_search", partial(search_planning_node, llm=llm))
     builder.add_node("execute_search", partial(execute_search_node, providers=providers))
     builder.add_node("analyze_market", partial(analyze_market_node, llm=llm))
+    builder.add_node("generate_market_brief", partial(generate_market_brief_node, llm=llm))
 
     builder.add_edge(START, "intake")
     builder.add_edge("intake", "assess_clarity")
@@ -171,6 +173,7 @@ def build_scout_graph(
     )
     builder.add_edge("plan_search", "execute_search")
     builder.add_edge("execute_search", "analyze_market")
-    builder.add_edge("analyze_market", END)
+    builder.add_edge("analyze_market", "generate_market_brief")
+    builder.add_edge("generate_market_brief", END)
 
     return builder.compile(checkpointer=saver)

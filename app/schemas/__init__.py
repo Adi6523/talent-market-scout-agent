@@ -12,6 +12,14 @@ from app.schemas.analytics import (
     SkillCount,
 )
 from app.schemas.hiring_request import ClarityAssessment, HiringRequest
+from app.schemas.market_brief import (
+    BriefRecommendations,
+    GeminiBriefDraft,
+    KeyInsight,
+    MarketBrief,
+    MetricSource,
+    RunNotes,
+)
 from app.schemas.search_plan import SearchPlan
 
 __all__ = [
@@ -27,4 +35,10 @@ __all__ = [
     "BatchSkillsExtraction",
     "SkillAnalysis",
     "MarketAnalytics",
+    "KeyInsight",
+    "MetricSource",
+    "BriefRecommendations",
+    "RunNotes",
+    "GeminiBriefDraft",
+    "MarketBrief",
 ]

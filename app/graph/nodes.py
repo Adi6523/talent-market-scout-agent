@@ -10,11 +10,13 @@ from langgraph.types import interrupt
 
 from app.graph.state import AgentState
 from app.llm.gemini import get_gemini_llm
+from app.schemas.analytics import MarketAnalytics
 from app.schemas.hiring_request import ClarityAssessment, HiringRequest
 from app.schemas.search_plan import SearchPlan
 from app.services.analytics import analyze_market
 from app.services.arbeitnow_provider import ArbeitnowJobsProvider
 from app.services.jobs_provider import JobPosting, JobsProvider
+from app.services.market_brief import generate_market_brief
 from app.services.orchestrator import execute_search_plan, select_providers
 from app.services.youth4work_provider import Youth4workJobsProvider
 
@@ -391,4 +393,70 @@ def analyze_market_node(
     return {
         "market_analytics": analytics.model_dump(),
         "errors": errors,
+    }
+
+
+def generate_market_brief_node(
+    state: AgentState,
+    llm: Optional[BaseChatModel] = None,
+) -> dict[str, Any]:
+    """Generate and validate the final MarketBrief from AgentState analytics."""
+    errors = list(state.get("errors") or [])
+    raw_analytics = state.get("market_analytics")
+
+    if not isinstance(raw_analytics, dict):
+        errors.append("generate_market_brief_node skipped: market_analytics is missing.")
+        return {
+            "market_brief": None,
+            "market_brief_json": None,
+            "market_brief_markdown": None,
+            "errors": errors,
+        }
+
+    try:
+        analytics = MarketAnalytics.model_validate(raw_analytics)
+    except Exception as exc:
+        errors.append(f"generate_market_brief_node invalid market_analytics: {exc}")
+        return {
+            "market_brief": None,
+            "market_brief_json": None,
+            "market_brief_markdown": None,
+            "errors": errors,
+        }
+
+    if analytics.unique_postings == 0:
+        errors.append("generate_market_brief skipped: 0 unique job postings were retrieved.")
+        return {
+            "market_brief": None,
+            "market_brief_json": None,
+            "market_brief_markdown": None,
+            "errors": errors,
+        }
+
+    try:
+        resolved_llm = _resolve_llm(llm)
+    except Exception as exc:
+        errors.append(f"generate_market_brief_node LLM unavailable: {exc}")
+        return {
+            "market_brief": None,
+            "market_brief_json": None,
+            "market_brief_markdown": None,
+            "errors": errors,
+        }
+
+    brief, json_str, md_str, updated_errors = generate_market_brief(
+        original_request=state.get("original_request") or "",
+        search_plan=state.get("search_plan"),
+        analytics=analytics,
+        llm=resolved_llm,
+        clarifying_questions=list(state.get("clarifying_questions") or []),
+        clarification_answers=dict(state.get("clarification_answers") or {}),
+        broadening_disclosures=list(state.get("broadening_disclosures") or []),
+        prior_errors=errors,
+    )
+    return {
+        "market_brief": brief.model_dump() if brief is not None else None,
+        "market_brief_json": json_str,
+        "market_brief_markdown": md_str,
+        "errors": updated_errors,
     }

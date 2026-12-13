@@ -8,8 +8,13 @@ import type {
   StartResearchRequest,
 } from '../types/api';
 
-const RAW_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:8000';
+const RAW_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ??
+  (import.meta.env.DEV ? 'http://127.0.0.1:8000' : '');
 const API_BASE_URL = RAW_BASE_URL.replace(/\/+$/, '');
+const DISPLAY_BASE_URL =
+  API_BASE_URL ||
+  (typeof window !== 'undefined' ? window.location.origin : '');
 
 export class ApiError extends Error {
   status: number;
@@ -90,7 +95,7 @@ async function requestJson<T>(
     }
     throw new ApiError(
       0,
-      `Unable to reach the backend service at ${API_BASE_URL}. Please ensure FastAPI is running.`
+      `Unable to reach the backend service at ${DISPLAY_BASE_URL}. Please ensure FastAPI is running.`
     );
   } finally {
     window.clearTimeout(timeoutId);
@@ -111,7 +116,7 @@ async function requestJson<T>(
 
 export const apiClient = {
   getBaseUrl(): string {
-    return API_BASE_URL;
+    return DISPLAY_BASE_URL;
   },
 
   getDocsUrl(): string {

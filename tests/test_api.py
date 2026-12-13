@@ -436,3 +436,53 @@ def test_zero_posting_api_lifecycle_returns_valid_report_and_markdown(tmp_path: 
         assert "text/markdown" in md_resp.headers.get("content-type", "")
         assert "insufficient_evidence" in md_resp.text or "0" in md_resp.text
 
+
+def test_static_frontend_and_spa_fallback(tmp_path: Path) -> None:
+    dist_dir = tmp_path / "dist"
+    assets_dir = dist_dir / "assets"
+    assets_dir.mkdir(parents=True)
+    (dist_dir / "index.html").write_text("<!doctype html><html><body><div id='root'></div></body></html>", encoding="utf-8")
+    (assets_dir / "app.js").write_text("console.log('ok');", encoding="utf-8")
+    (assets_dir / "style.css").write_text("body { margin: 0; }", encoding="utf-8")
+
+    app = create_app(
+        db_path=tmp_path / "spa.db",
+        llm=_make_llm(),
+        providers={"youth4work": _SpyProvider()},
+        frontend_dist=dist_dir,
+    )
+
+    with TestClient(app) as client:
+        root_resp = client.get("/")
+        assert root_resp.status_code == 200
+        assert "<div id='root'></div>" in root_resp.text
+
+        history_resp = client.get("/history")
+        assert history_resp.status_code == 200
+        assert "<div id='root'></div>" in history_resp.text
+
+        js_resp = client.get("/assets/app.js")
+        assert js_resp.status_code == 200
+        assert "console.log('ok')" in js_resp.text
+
+        css_resp = client.get("/assets/style.css")
+        assert css_resp.status_code == 200
+        assert "margin: 0" in css_resp.text
+
+        api_health = client.get("/api/health")
+        assert api_health.status_code == 200
+        assert api_health.json()["status"] == "ok"
+
+        api_404 = client.get("/api/nonexistent")
+        assert api_404.status_code == 404
+        assert api_404.json()["detail"] == "Not Found"
+
+        docs_resp = client.get("/docs")
+        assert docs_resp.status_code == 200
+        assert "Swagger UI" in docs_resp.text
+
+        openapi_resp = client.get("/openapi.json")
+        assert openapi_resp.status_code == 200
+        assert "/api/health" in openapi_resp.json()["paths"]
+
+

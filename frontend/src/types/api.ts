@@ -136,6 +136,7 @@ export interface ProviderCoverageStats {
   unique_results?: number;
   retained_results?: number;
   failures?: number;
+  error?: string | null;
 }
 
 export interface RejectionReasonItem {
@@ -155,6 +156,8 @@ export interface RunNotes {
   location_distribution: Record<string, number>;
   provider_coverage: Record<string, ProviderCoverageStats>;
   providers_skipped?: Record<string, string>;
+  providers_remote_fallback?: Record<string, string>;
+  provider_execution_status?: Record<string, string>;
   rejection_reasons?: RejectionReasonItem[];
   search_outcome_breakdown?: Record<string, number>;
   assumptions: string[];
@@ -256,6 +259,23 @@ export interface MarketAnalytics {
   skills: SkillAnalysis;
 }
 
+export interface JobPostingItem {
+  title: string;
+  company: string;
+  location: string;
+  description?: string | null;
+  skills: string[];
+  salary_min?: number | null;
+  salary_max?: number | null;
+  currency?: string | null;
+  experience?: string | null;
+  posted_at?: string | null;
+  work_mode?: string | null;
+  url?: string | null;
+  source: string;
+  raw_metadata?: Record<string, unknown>;
+}
+
 export interface MarketBriefReportResponse {
   research_id: string;
   thread_id: string;
@@ -263,6 +283,7 @@ export interface MarketBriefReportResponse {
   generation_method: 'gemini' | 'deterministic_fallback' | null;
   market_brief: MarketBrief | null;
   market_analytics: MarketAnalytics | null;
+  job_postings?: JobPostingItem[];
   limitations: string[];
   errors: string[];
 }

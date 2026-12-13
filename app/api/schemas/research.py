@@ -159,6 +159,7 @@ class MarketBriefReportResponse(BaseModel):
     generation_method: Optional[Literal["gemini", "deterministic_fallback"]] = None
     market_brief: Optional[dict[str, Any]] = None
     market_analytics: Optional[dict[str, Any]] = None
+    job_postings: list[dict[str, Any]] = Field(default_factory=list)
     limitations: list[str] = Field(default_factory=list)
     errors: list[str] = Field(default_factory=list)
 

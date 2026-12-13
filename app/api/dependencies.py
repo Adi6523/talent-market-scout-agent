@@ -562,6 +562,12 @@ class ScoutAPIRuntime:
                     limitations.append(lim)
 
         raw_analytics = values.get("market_analytics")
+        raw_postings = values.get("job_postings")
+        job_postings = (
+            [p for p in raw_postings if isinstance(p, dict)]
+            if isinstance(raw_postings, list)
+            else []
+        )
         return MarketBriefReportResponse(
             research_id=record.research_id,
             thread_id=record.thread_id,
@@ -569,6 +575,7 @@ class ScoutAPIRuntime:
             generation_method=_detect_generation_method(values),
             market_brief=brief if isinstance(brief, dict) else None,
             market_analytics=raw_analytics if isinstance(raw_analytics, dict) else None,
+            job_postings=job_postings,
             limitations=limitations,
             errors=_sanitize_errors(list(values.get("errors") or [])),
         )

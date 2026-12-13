@@ -194,6 +194,8 @@ def test_full_clear_research_modify_reapprove_report_and_download(tmp_path: Path
         assert rep_body["report_status"] == "generated"
         assert rep_body["generation_method"] == "gemini"
         assert rep_body["market_brief"]["recommendations"]["suggested_job_title"] == "Data Analyst"
+        assert len(rep_body["job_postings"]) == rep_body["market_brief"]["run_notes"]["postings_analysed"]
+        assert rep_body["job_postings"][0]["title"] == "Data Analyst"
 
         # 9. Download JSON and Markdown
         dl_json = client.get(f"/api/research/{research_id}/download?format=json")
@@ -421,6 +423,7 @@ def test_zero_posting_api_lifecycle_returns_valid_report_and_markdown(tmp_path: 
         report_resp = client.get(f"/api/research/{rid}/report")
         assert report_resp.status_code == 200
         report_data = report_resp.json()
+        assert report_data["job_postings"] == []
         brief = report_data["market_brief"]
         assert brief["outlook_basis"] == "insufficient_evidence"
         assert brief["hiring_outlook"] in ("Favourable", "Competitive", "Hard to fill")

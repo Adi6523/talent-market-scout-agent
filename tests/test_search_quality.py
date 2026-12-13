@@ -461,3 +461,316 @@ def test_data_analyst_rejects_people_systems_even_with_analytics_skills_and_reta
             source="jobicy",
         )
         assert is_role_relevant(posting, "Data Analyst") is False, f"{title} should be rejected for Data Analyst"
+
+
+# ---------------------------------------------------------------------------
+# PHASE 3 REGRESSION TESTS: SENIORITY, GEOGRAPHY, EXPANSION & ZERO-RESULT
+# ---------------------------------------------------------------------------
+
+
+def test_junior_request_excludes_senior_staff_principal_and_manager() -> None:
+    """1. Junior request must reject Senior, Staff, Principal, and Manager roles."""
+    from app.services.orchestrator import evaluate_posting_relevance
+
+    for bad_title in (
+        "Senior Software Engineer",
+        "Sr. Software Engineer",
+        "Staff Software Engineer",
+        "Principal Software Engineer",
+        "Mid-Level Software Engineer",
+        "Engineering Manager",
+        "Software Engineer",
+    ):
+        posting = JobPosting(
+            title=bad_title,
+            location="Pune, India",
+            work_mode="remote",
+            source="youth4work",
+        )
+        ok, reason = evaluate_posting_relevance(
+            posting,
+            "Software Engineer",
+            "Pune, India",
+            target_seniority="Junior",
+            target_work_mode="remote",
+        )
+        assert ok is False, f"{bad_title} should be rejected for Junior"
+        assert reason is not None and (
+            "Seniority mismatch" in reason or "Role mismatch" in reason
+        )
+        if bad_title == "Software Engineer":
+            assert "unknown_seniority" in reason
+
+    junior_posting = JobPosting(
+        title="Junior Software Engineer",
+        location="Pune, India",
+        work_mode="remote",
+        source="youth4work",
+    )
+    ok_jr, _ = evaluate_posting_relevance(
+        junior_posting,
+        "Software Engineer",
+        "Pune, India",
+        target_seniority="Junior",
+        target_work_mode="remote",
+    )
+    assert ok_jr is True
+
+
+def test_senior_request_excludes_junior_and_unknown_classified_honestly() -> None:
+    """2. Senior request rejects Junior roles; untagged postings classify as 'unknown'."""
+    from app.services.orchestrator import classify_posting_seniority, evaluate_posting_relevance
+
+    untagged = JobPosting(title="Software Engineer", location="Pune, India", source="youth4work")
+    assert classify_posting_seniority(untagged) == "unknown"
+
+    for bad_title in (
+        "Junior Software Engineer",
+        "Mid-Level Software Engineer",
+        "Software Engineer",
+    ):
+        bad_p = JobPosting(title=bad_title, location="Pune, India", source="youth4work")
+        ok, reason = evaluate_posting_relevance(
+            bad_p,
+            "Software Engineer",
+            "Pune, India",
+            target_seniority="Senior",
+        )
+        assert ok is False, f"{bad_title} should be rejected for Senior"
+        assert reason is not None and "Seniority mismatch" in reason
+        if bad_title == "Software Engineer":
+            assert "unknown_seniority" in reason
+
+    senior_p = JobPosting(title="Senior Software Engineer", location="Pune, India", source="youth4work")
+    ok_sr, _ = evaluate_posting_relevance(
+        senior_p,
+        "Software Engineer",
+        "Pune, India",
+        target_seniority="Senior",
+    )
+    assert ok_sr is True
+
+    # Requests without a seniority constraint remain unrestricted across levels
+    for any_title in ("Software Engineer", "Junior Software Engineer", "Senior Software Engineer"):
+        any_p = JobPosting(title=any_title, location="Pune, India", source="youth4work")
+        assert evaluate_posting_relevance(any_p, "Software Engineer", "Pune, India", target_seniority=None)[0] is True
+
+
+def test_pune_work_mode_and_geographic_interaction_matrix() -> None:
+    """Verify Remote, Onsite, and Hybrid interactions for Pune, India."""
+    from app.services.orchestrator import evaluate_posting_relevance
+
+    india_remote = JobPosting(title="Software Engineer", location="India (Remote)", work_mode="remote", source="jobicy")
+    worldwide_remote = JobPosting(title="Software Engineer", location="Worldwide", work_mode="remote", source="jobicy")
+    mumbai_onsite = JobPosting(title="Software Engineer", location="Mumbai, India", work_mode="onsite", source="youth4work")
+    mumbai_untagged = JobPosting(title="Software Engineer", location="Mumbai, India", source="youth4work")
+    pune_hybrid = JobPosting(title="Software Engineer", location="Pune, India", work_mode="hybrid", source="youth4work")
+    pune_onsite = JobPosting(title="Software Engineer", location="Pune, India", work_mode="onsite", source="youth4work")
+
+    # Pune + India + Remote: accepts India-remote & worldwide remote; rejects physical Mumbai jobs
+    assert evaluate_posting_relevance(india_remote, "Software Engineer", "Pune, India", target_work_mode="remote")[0] is True
+    assert evaluate_posting_relevance(worldwide_remote, "Software Engineer", "Pune, India", target_work_mode="remote")[0] is True
+    assert evaluate_posting_relevance(mumbai_onsite, "Software Engineer", "Pune, India", target_work_mode="remote")[0] is False
+    assert evaluate_posting_relevance(mumbai_untagged, "Software Engineer", "Pune, India", target_work_mode="remote")[0] is False
+
+    # Pune + India + Onsite: rejects remote-only postings
+    assert evaluate_posting_relevance(india_remote, "Software Engineer", "Pune, India", target_work_mode="onsite")[0] is False
+    assert evaluate_posting_relevance(pune_onsite, "Software Engineer", "Pune, India", target_work_mode="onsite")[0] is True
+
+    # Pune + India + Hybrid: rejects remote-only and onsite-only postings
+    assert evaluate_posting_relevance(india_remote, "Software Engineer", "Pune, India", target_work_mode="hybrid")[0] is False
+    assert evaluate_posting_relevance(pune_onsite, "Software Engineer", "Pune, India", target_work_mode="hybrid")[0] is False
+    assert evaluate_posting_relevance(pune_hybrid, "Software Engineer", "Pune, India", target_work_mode="hybrid")[0] is True
+
+
+def test_pune_request_handles_local_pune_and_same_country_vs_restricted() -> None:
+    """3. Pune request accepts local Pune and physical India jobs, rejects foreign restricted."""
+    from app.services.analytics import classify_posting_geography, is_same_country_posting
+    from app.services.orchestrator import evaluate_posting_relevance
+
+    pune_local = JobPosting(title="Software Engineer", location="Pune, Maharashtra, India", source="youth4work")
+    mumbai_india = JobPosting(title="Software Engineer", location="Mumbai, India", source="youth4work")
+    singapore_job = JobPosting(title="Software Engineer", location="Singapore", work_mode="remote", source="jobicy")
+
+    assert classify_posting_geography(pune_local, "Pune, India") == "local_city"
+    assert is_same_country_posting(mumbai_india, "Pune, India") is True
+    assert is_same_country_posting(singapore_job, "Pune, India") is False
+
+    assert evaluate_posting_relevance(pune_local, "Software Engineer", "Pune, India")[0] is True
+    assert evaluate_posting_relevance(mumbai_india, "Software Engineer", "Pune, India")[0] is True
+    assert evaluate_posting_relevance(singapore_job, "Software Engineer", "Pune, India")[0] is False
+
+
+def test_india_eligible_remote_jobs_accepted_for_india_request() -> None:
+    """4. India-eligible remote jobs are accepted for an India-based request."""
+    from app.services.analytics import classify_posting_geography
+    from app.services.orchestrator import evaluate_posting_relevance
+
+    india_remote = JobPosting(
+        title="Software Engineer",
+        location="India (Remote)",
+        work_mode="remote",
+        source="jobicy",
+    )
+    assert classify_posting_geography(india_remote, "Pune, India") == "country_remote"
+    ok, _ = evaluate_posting_relevance(india_remote, "Software Engineer", "Pune, India")
+    assert ok is True
+
+
+def test_us_and_europe_only_remote_rejected_for_india_request() -> None:
+    """5. US-only and Europe-only remote jobs are rejected for an India-based request."""
+    from app.services.orchestrator import evaluate_posting_relevance
+
+    for loc in ("USA Only", "United States (Remote)", "Europe Only", "Remote - EMEA", "Germany"):
+        posting = JobPosting(
+            title="Software Engineer",
+            location=loc,
+            work_mode="remote",
+            source="jobicy",
+        )
+        ok, _ = evaluate_posting_relevance(posting, "Software Engineer", "Pune, India")
+        assert ok is False, f"{loc} should be rejected for Pune, India"
+
+
+def test_worldwide_remote_jobs_handled_correctly() -> None:
+    """6. Unrestricted Worldwide remote jobs are accepted and classified as worldwide_remote."""
+    from app.services.analytics import classify_posting_geography
+    from app.services.orchestrator import evaluate_posting_relevance
+
+    worldwide_p = JobPosting(
+        title="Software Engineer",
+        location="Worldwide",
+        work_mode="remote",
+        source="jobicy",
+    )
+    assert classify_posting_geography(worldwide_p, "Pune, India") == "worldwide_remote"
+    assert evaluate_posting_relevance(worldwide_p, "Software Engineer", "Pune, India")[0] is True
+
+
+def test_unknown_geographic_eligibility_rejected_for_india_request() -> None:
+    """7. Unknown geographic eligibility is not assumed India-eligible."""
+    from app.services.analytics import classify_posting_geography
+    from app.services.orchestrator import evaluate_posting_relevance
+
+    for loc in ("", "Remote", "APAC"):
+        posting = JobPosting(
+            title="Software Engineer",
+            location=loc,
+            work_mode="remote",
+            source="jobicy",
+        )
+        assert classify_posting_geography(posting, "Pune, India") == "unknown"
+        ok, reason = evaluate_posting_relevance(posting, "Software Engineer", "Pune, India")
+        assert ok is False
+        assert reason is not None and "Unknown geographic eligibility" in reason
+
+
+def test_search_expansion_preserves_seniority_geography_and_onsite_work_mode() -> None:
+    """8. Search expansion preserves seniority, geography, and explicit onsite work mode."""
+    from app.schemas.search_plan import SearchPlan
+    from app.services.jobs_provider import JobSearchQuery, JobsProvider
+    from app.services.orchestrator import execute_search_plan
+
+    class _MixedProvider(JobsProvider):
+        def __init__(self) -> None:
+            self.queries: list[JobSearchQuery] = []
+
+        def search_jobs(self, query: JobSearchQuery) -> list[JobPosting]:
+            self.queries.append(query)
+            return [
+                JobPosting(
+                    title="Senior Software Engineer",
+                    location="Pune, India",
+                    work_mode="onsite",
+                    url="https://example.com/sr",
+                    source="youth4work",
+                ),
+                JobPosting(
+                    title="Junior Software Engineer",
+                    location="Pune, India",
+                    work_mode="remote",
+                    url="https://example.com/rem",
+                    source="youth4work",
+                ),
+            ]
+
+    y4w = _MixedProvider()
+    remote_prov = _MixedProvider()
+    plan = SearchPlan(
+        original_role="Software Engineer",
+        original_location="Pune, India",
+        seniority="Junior",
+        work_mode="onsite",
+        title_variations=["Software Developer"],
+        location_variations=["Pune, India"],
+        target_posting_count=10,
+        selected_providers=["youth4work"],
+    )
+
+    outcome = execute_search_plan(
+        plan,
+        providers={"youth4work": y4w, "jobicy": remote_prov},
+        max_expansion_rounds=2,
+    )
+    assert len(outcome.postings) == 0
+    assert remote_prov.queries == []  # Round 2 remote fallback skipped for explicit onsite
+
+
+def test_zero_eligible_jobs_after_strict_filtering_produces_truthful_report() -> None:
+    """9. Zero eligible jobs after filtering produces an insufficient_evidence MarketBrief."""
+    from app.services.analytics import analyze_market
+    from app.services.market_brief import build_zero_postings_market_brief
+
+    analytics = analyze_market([], target_location="Pune, India", requested_currency="INR")
+    brief = build_zero_postings_market_brief(
+        original_request="Junior Software Engineer in Pune, India",
+        search_plan={"original_role": "Software Engineer", "original_location": "Pune, India"},
+        analytics=analytics,
+        clarifying_questions=[],
+        clarification_answers={},
+        broadening_disclosures=[],
+        errors=[],
+        search_metrics={"total_raw_postings_fetched": 5, "irrelevant_postings_excluded": 5},
+        min_evidence_threshold=10,
+    )
+    assert brief.outlook_basis == "insufficient_evidence"
+    assert brief.run_notes.postings_analysed == 0
+    assert brief.recommendations.salary_band is None
+    assert analytics.compensation.requested_currency == "INR"
+
+
+def test_mid_level_request_excludes_unknown_and_incompatible_seniority() -> None:
+    """Mid-level request accepts verified mid-level only and rejects junior/senior/staff/lead/unknown."""
+    from app.services.orchestrator import evaluate_posting_relevance
+
+    for title in (
+        "Junior Software Engineer",
+        "Senior Software Engineer",
+        "Staff Software Engineer",
+        "Principal Software Engineer",
+        "Engineering Manager",
+        "Software Engineer",
+    ):
+        posting = JobPosting(title=title, location="Pune, India", source="youth4work")
+        ok, reason = evaluate_posting_relevance(
+            posting,
+            "Software Engineer",
+            "Pune, India",
+            target_seniority="Mid-level",
+        )
+        assert ok is False, f"{title} should be rejected for Mid-level"
+        assert reason is not None
+        if title == "Software Engineer":
+            assert "unknown_seniority" in reason
+
+    mid_title = JobPosting(title="Mid-Level Software Engineer", location="Pune, India", source="youth4work")
+    assert evaluate_posting_relevance(mid_title, "Software Engineer", "Pune, India", target_seniority="Mid-level")[0] is True
+
+    mid_exp = JobPosting(title="Software Engineer", experience="Mid-level (3 years)", location="Pune, India", source="youth4work")
+    assert evaluate_posting_relevance(mid_exp, "Software Engineer", "Pune, India", target_seniority="Mid-level")[0] is True
+
+    # target_seniority=None remains unrestricted
+    untagged = JobPosting(title="Software Engineer", location="Pune, India", source="youth4work")
+    assert evaluate_posting_relevance(untagged, "Software Engineer", "Pune, India", target_seniority=None)[0] is True
+
+

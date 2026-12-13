@@ -1095,7 +1095,11 @@ def collect_search_results_node(
             for raw_item in raw_items:
                 posting = JobPosting.model_validate(raw_item)
                 ok, rej_reason = evaluate_posting_relevance(
-                    posting, plan.original_role, plan.original_location
+                    posting,
+                    plan.original_role,
+                    plan.original_location,
+                    target_seniority=plan.seniority,
+                    target_work_mode=plan.work_mode,
                 )
                 if ok:
                     relevant_postings.append(posting)
@@ -1264,8 +1268,9 @@ def expand_search_node(
                     "search_metrics": updated_metrics,
                 }
 
-    # Round 2: Geographically compatible remote fallback
-    if rounds_used <= 1:
+    # Round 2: Geographically compatible remote fallback (only when work_mode allows remote)
+    explicit_mode = (plan.work_mode or "").strip().lower()
+    if rounds_used <= 1 and explicit_mode not in ("onsite", "hybrid"):
         geo = _detect_geography(plan.original_location)
         remote_providers, _ = select_providers(
             location=plan.original_location,
@@ -1358,6 +1363,7 @@ def analyze_market_node(
         llm=resolved_llm,
         errors=errors,
         target_location=target_location,
+        requested_currency=state.get("currency"),
     )
     return {
         "market_analytics": analytics.model_dump(),

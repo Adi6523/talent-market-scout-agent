@@ -484,3 +484,70 @@ def test_gemini_skill_extraction_batches_over_200_without_double_counting() -> N
     assert analytics.unique_postings == 250
     assert analytics.skills.evidence_counts["Python"] == 250
     assert analytics.skills.evidence_counts["Data Governance"] == 250
+
+
+def test_requested_currency_inr_not_confused_with_usd_disclosed_salaries() -> None:
+    """10. INR request with only USD disclosed salaries keeps USD un-converted and flags mismatch."""
+    postings = [
+        JobPosting(
+            title="Software Engineer",
+            location="Worldwide",
+            work_mode="remote",
+            salary_min=90000,
+            salary_max=120000,
+            currency="USD",
+            url="https://example.com/usd-1",
+            source="jobicy",
+        )
+    ]
+    analytics = analyze_market(
+        postings,
+        target_location="Pune, India",
+        requested_currency="INR",
+    )
+    comp = analytics.compensation
+    assert comp.status == "available"
+    assert comp.currency == "USD"
+    assert comp.requested_currency == "INR"
+    assert comp.currency_mismatch_note is not None
+    assert "INR" in comp.currency_mismatch_note
+    assert comp.minimum_salary == 90000.0
+
+
+def test_employer_disclosed_and_predicted_salaries_remain_distinguishable() -> None:
+    """11. Employer-disclosed and predicted salaries are never mixed into disclosed stats."""
+    postings = [
+        JobPosting(
+            title="Software Engineer",
+            location="Pune, India",
+            salary_min=800000,
+            salary_max=1200000,
+            currency="INR",
+            url="https://example.com/disclosed",
+            source="adzuna",
+            raw_metadata={"salary_is_predicted": False},
+        ),
+        JobPosting(
+            title="Software Engineer",
+            location="Pune, India",
+            salary_min=2500000,
+            salary_max=3000000,
+            currency="INR",
+            url="https://example.com/predicted",
+            source="adzuna",
+            raw_metadata={"salary_is_predicted": True},
+        ),
+    ]
+    analytics = analyze_market(
+        postings,
+        target_location="Pune, India",
+        requested_currency="INR",
+    )
+    comp = analytics.compensation
+    assert comp.disclosed_count == 1
+    assert comp.predicted_count == 1
+    assert comp.minimum_salary == 800000.0
+    assert comp.maximum_salary == 1200000.0
+    assert comp.predicted_minimum_salary == 2500000.0
+    assert comp.predicted_maximum_salary == 3000000.0
+

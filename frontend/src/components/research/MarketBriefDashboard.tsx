@@ -36,7 +36,6 @@ import type {
   HiringOutlook,
   MarketBriefReportResponse,
 } from '../../types/api';
-import { AgentWorkflowSection } from './AgentWorkflowSection';
 import { JobListingsSection } from './JobListingsSection';
 
 interface MarketBriefDashboardProps {
@@ -892,6 +891,16 @@ export function MarketBriefDashboard({
           </div>
         )}
 
+        {comp?.currency_mismatch_note && (
+          <div
+            role="status"
+            className="mt-4 flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900"
+          >
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+            <span>{comp.currency_mismatch_note}</span>
+          </div>
+        )}
+
         {comp && comp.predicted_count > 0 && (
           <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50/60 p-4">
             <p className="text-xs font-semibold text-amber-950">
@@ -1028,102 +1037,18 @@ export function MarketBriefDashboard({
         </div>
       </section>
 
-      {/* 7. Search Sources and Execution Details */}
+      {/* Methodology & Limitations (accessible) + Collapsible Advanced Details */}
       <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-2xs">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-indigo-600" />
             <h3 className="text-sm font-semibold text-slate-900">
-              Search Sources and Execution Details
+              Methodology, Limitations & Advanced Details
             </h3>
           </div>
-          <span className="text-[11px] text-slate-500">
-            {REGISTERED_PROVIDERS.length} registered providers ·{' '}
-            {providersCalledCount} active in this run
-          </span>
         </div>
 
-        <p className="mt-3 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-600">
-          The registry supports <strong>{REGISTERED_PROVIDERS.length}</strong>{' '}
-          providers ({REGISTERED_PROVIDERS.join(', ')}). Not all providers run
-          for every search — selection depends on target geography, remote vs.
-          local intent, configured ATS board slugs, and available API
-          credentials.
-        </p>
-
-        {providerRows.length > 0 && (
-          <div className="mt-4 overflow-x-auto rounded-lg border border-slate-200">
-            <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-              <thead className="bg-slate-50 text-slate-500">
-                <tr>
-                  <th className="px-4 py-2.5 font-medium">Provider</th>
-                  <th className="px-4 py-2.5 font-medium">Status</th>
-                  <th className="px-4 py-2.5 text-right font-medium">Raw</th>
-                  <th className="px-4 py-2.5 text-right font-medium">
-                    Relevant
-                  </th>
-                  <th className="px-4 py-2.5 text-right font-medium">Unique</th>
-                  <th className="px-4 py-2.5 text-right font-medium">
-                    Retained
-                  </th>
-                  <th className="px-4 py-2.5 text-right font-medium">
-                    Duplicates Removed
-                  </th>
-                  <th className="px-4 py-2.5 font-medium">Notes / Reason</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200">
-                {providerRows.map((row) => (
-                  <tr key={row.provider}>
-                    <td className="px-4 py-2.5 font-mono font-medium text-slate-800">
-                      {row.provider}
-                      {row.provider === 'yubhub' && (
-                        <a
-                          href="https://yubhub.co"
-                          target="_blank"
-                          rel="noreferrer"
-                          className="mt-0.5 block font-sans text-[11px] font-normal text-indigo-600 hover:underline"
-                        >
-                          Data by YubHub (https://yubhub.co)
-                        </a>
-                      )}
-                    </td>
-                    <td className="px-4 py-2.5">
-                      <span
-                        className={`inline-block rounded-full border px-2 py-0.5 text-[10px] font-medium ${
-                          STATUS_BADGE_STYLES[row.status] ??
-                          'border-slate-200 bg-slate-50 text-slate-700'
-                        }`}
-                      >
-                        {STATUS_LABELS[row.status] ?? row.status}
-                      </span>
-                    </td>
-                    <td className="px-4 py-2.5 text-right text-slate-600">
-                      {row.rawCount}
-                    </td>
-                    <td className="px-4 py-2.5 text-right text-slate-600">
-                      {row.relevantCount}
-                    </td>
-                    <td className="px-4 py-2.5 text-right text-slate-600">
-                      {row.uniqueCount}
-                    </td>
-                    <td className="px-4 py-2.5 text-right font-semibold text-slate-900">
-                      {row.retainedCount}
-                    </td>
-                    <td className="px-4 py-2.5 text-right text-slate-600">
-                      {row.duplicatesRemoved}
-                    </td>
-                    <td className="px-4 py-2.5 text-slate-600">
-                      {row.note ?? '—'}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-
-        <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div>
             <h4 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
               <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
@@ -1155,33 +1080,118 @@ export function MarketBriefDashboard({
           </div>
         </div>
 
-        {runNotes.rejection_reasons &&
-          runNotes.rejection_reasons.length > 0 && (
-            <div className="mt-5 border-t border-slate-200 pt-4">
-              <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                Excluded Postings Sample ({runNotes.rejection_reasons.length})
-              </h4>
-              <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-slate-700">
-                {runNotes.rejection_reasons.slice(0, 8).map((item, idx) => (
-                  <li key={`${idx}-${item.title}`}>
-                    <span className="font-medium">
-                      [{item.provider}] {item.title}
-                    </span>
-                    : {item.reason}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-      </section>
+        <details className="mt-5 rounded-lg border border-slate-200 bg-slate-50/60 p-4">
+          <summary className="cursor-pointer select-none text-xs font-semibold text-slate-800 hover:text-indigo-700">
+            Advanced Details — Search Sources, Provider Diagnostics & Excluded Postings (
+            {providersCalledCount} active of {REGISTERED_PROVIDERS.length} registered
+            {runNotes.rejection_reasons?.length
+              ? ` · ${runNotes.rejection_reasons.length} excluded`
+              : ''}
+            )
+          </summary>
 
-      {/* 8. Agent Workflow */}
-      <AgentWorkflowSection
-        clarificationCount={runNotes.clarification_questions_asked.length}
-        providersCalledCount={providersCalledCount}
-        postingsRetainedCount={runNotes.postings_analysed}
-        generationMethod={report.generation_method}
-      />
+          <div className="mt-4 space-y-5">
+            <p className="rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-xs text-slate-600">
+              The registry supports <strong>{REGISTERED_PROVIDERS.length}</strong>{' '}
+              providers ({REGISTERED_PROVIDERS.join(', ')}). Not all providers run
+              for every search — selection depends on target geography, remote vs.
+              local intent, configured ATS board slugs, and available API
+              credentials.
+            </p>
+
+            {providerRows.length > 0 && (
+              <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+                <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
+                  <thead className="bg-slate-50 text-slate-500">
+                    <tr>
+                      <th className="px-4 py-2.5 font-medium">Provider</th>
+                      <th className="px-4 py-2.5 font-medium">Status</th>
+                      <th className="px-4 py-2.5 text-right font-medium">Raw</th>
+                      <th className="px-4 py-2.5 text-right font-medium">
+                        Relevant
+                      </th>
+                      <th className="px-4 py-2.5 text-right font-medium">Unique</th>
+                      <th className="px-4 py-2.5 text-right font-medium">
+                        Retained
+                      </th>
+                      <th className="px-4 py-2.5 text-right font-medium">
+                        Duplicates Removed
+                      </th>
+                      <th className="px-4 py-2.5 font-medium">Notes / Reason</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200">
+                    {providerRows.map((row) => (
+                      <tr key={row.provider}>
+                        <td className="px-4 py-2.5 font-mono font-medium text-slate-800">
+                          {row.provider}
+                          {row.provider === 'yubhub' && (
+                            <a
+                              href="https://yubhub.co"
+                              target="_blank"
+                              rel="noreferrer"
+                              className="mt-0.5 block font-sans text-[11px] font-normal text-indigo-600 hover:underline"
+                            >
+                              Data by YubHub (https://yubhub.co)
+                            </a>
+                          )}
+                        </td>
+                        <td className="px-4 py-2.5">
+                          <span
+                            className={`inline-block rounded-full border px-2 py-0.5 text-[10px] font-medium ${
+                              STATUS_BADGE_STYLES[row.status] ??
+                              'border-slate-200 bg-slate-50 text-slate-700'
+                            }`}
+                          >
+                            {STATUS_LABELS[row.status] ?? row.status}
+                          </span>
+                        </td>
+                        <td className="px-4 py-2.5 text-right text-slate-600">
+                          {row.rawCount}
+                        </td>
+                        <td className="px-4 py-2.5 text-right text-slate-600">
+                          {row.relevantCount}
+                        </td>
+                        <td className="px-4 py-2.5 text-right text-slate-600">
+                          {row.uniqueCount}
+                        </td>
+                        <td className="px-4 py-2.5 text-right font-semibold text-slate-900">
+                          {row.retainedCount}
+                        </td>
+                        <td className="px-4 py-2.5 text-right text-slate-600">
+                          {row.duplicatesRemoved}
+                        </td>
+                        <td className="px-4 py-2.5 text-slate-600">
+                          {row.note ?? '—'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {runNotes.rejection_reasons &&
+              runNotes.rejection_reasons.length > 0 && (
+                <div className="border-t border-slate-200 pt-4">
+                  <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    Excluded Postings Sample ({runNotes.rejection_reasons.length})
+                  </h4>
+                  <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-slate-700">
+                    {runNotes.rejection_reasons.slice(0, 8).map((item, idx) => (
+                      <li key={`${idx}-${item.title}`}>
+                        <span className="font-medium">
+                          [{item.provider}] {item.title}
+                        </span>
+                        : {item.reason}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+          </div>
+        </details>
+      </section>
     </div>
   );
 }

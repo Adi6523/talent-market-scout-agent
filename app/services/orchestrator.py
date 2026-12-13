@@ -4,10 +4,15 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
-from typing import Any, Optional
+import re
+from typing import Any, Literal, Optional
 
 from app.schemas.search_plan import SearchPlan
 from app.services.adzuna_provider import AdzunaJobsProvider
+from app.services.analytics import (
+    classify_posting_geography,
+    is_same_country_posting,
+)
 from app.services.arbeitnow_provider import ArbeitnowJobsProvider
 from app.services.ashby_provider import AshbyJobsProvider
 from app.services.deduplication import deduplicate_postings
@@ -529,17 +534,179 @@ def is_role_relevant(posting: JobPosting, target_role: str) -> bool:
     return all(tok in title_lower for tok in role_tokens)
 
 
+_SENIORITY_STAFF_RE = re.compile(
+    r"\b(?:staff|principal|distinguished|fellow|chief\s+architect|architect)\b",
+    re.IGNORECASE,
+)
+_SENIORITY_LEAD_MANAGER_RE = re.compile(
+    r"\b(?:engineering\s+manager|tech\s+lead|team\s+lead|lead|manager|director|vp|vice\s+president|head\s+of)\b",
+    re.IGNORECASE,
+)
+_SENIORITY_SENIOR_RE = re.compile(
+    r"\b(?:senior|sr\.?|iii|iv|level\s*[345]|l[567])\b",
+    re.IGNORECASE,
+)
+_SENIORITY_MID_RE = re.compile(
+    r"\b(?:mid[\s-]*level|intermediate|ii|level\s*2)\b",
+    re.IGNORECASE,
+)
+_SENIORITY_JUNIOR_RE = re.compile(
+    r"\b(?:junior|jr\.?|entry[\s-]*level|fresher|graduate|grad|intern|internship|trainee|apprentice|associate|level\s*1)\b",
+    re.IGNORECASE,
+)
+_EXPERIENCE_SENIOR_RE = re.compile(r"\b(?:[5-9]|1\d)\+?\s*(?:years?|yrs?)\b", re.IGNORECASE)
+_EXPERIENCE_JUNIOR_RE = re.compile(r"\b(?:0[\s-]*[12]|1[\s-]*2|0\+?)\s*(?:years?|yrs?)\b", re.IGNORECASE)
+
+
+def classify_posting_seniority(
+    posting: JobPosting,
+) -> Literal["junior", "mid", "senior", "staff_principal", "lead_manager", "unknown"]:
+    """Deterministically classify a posting's seniority level, returning 'unknown' if absent."""
+    title = (posting.title or "").strip()
+    exp = (posting.experience or "").strip()
+
+    if _SENIORITY_STAFF_RE.search(title):
+        return "staff_principal"
+    if _SENIORITY_LEAD_MANAGER_RE.search(title):
+        return "lead_manager"
+    if _SENIORITY_SENIOR_RE.search(title):
+        return "senior"
+    if _SENIORITY_JUNIOR_RE.search(title):
+        return "junior"
+    if _SENIORITY_MID_RE.search(title):
+        return "mid"
+
+    if exp:
+        if _SENIORITY_STAFF_RE.search(exp):
+            return "staff_principal"
+        if _SENIORITY_SENIOR_RE.search(exp) or _EXPERIENCE_SENIOR_RE.search(exp):
+            return "senior"
+        if _SENIORITY_JUNIOR_RE.search(exp) or _EXPERIENCE_JUNIOR_RE.search(exp):
+            return "junior"
+        if _SENIORITY_MID_RE.search(exp):
+            return "mid"
+
+    return "unknown"
+
+
+def _normalize_target_seniority(target_seniority: Optional[str]) -> Optional[str]:
+    low = (target_seniority or "").strip().lower()
+    if not low:
+        return None
+    if any(k in low for k in ("staff", "principal", "architect")):
+        return "staff_principal"
+    if any(k in low for k in ("lead", "manager", "director", "head")):
+        return "lead_manager"
+    if any(k in low for k in ("senior", "sr")):
+        return "senior"
+    if any(k in low for k in ("junior", "jr", "entry", "fresher", "intern", "graduate", "associate")):
+        return "junior"
+    if "mid" in low:
+        return "mid"
+    return None
+
+
+def is_seniority_compatible(
+    posting: JobPosting,
+    target_seniority: Optional[str],
+) -> tuple[bool, Optional[str]]:
+    """Enforce deterministic seniority eligibility when user specifies seniority."""
+    norm_target = _normalize_target_seniority(target_seniority)
+    if not norm_target:
+        return True, None
+
+    posting_level = classify_posting_seniority(posting)
+    if norm_target == "junior":
+        if posting_level == "unknown":
+            return (
+                False,
+                f"Seniority mismatch (unknown_seniority): '{posting.title}' has no verified Junior seniority indicator.",
+            )
+        if posting_level != "junior":
+            return (
+                False,
+                f"Seniority mismatch: '{posting.title}' ({posting_level}) is not eligible for Junior target.",
+            )
+    elif norm_target == "mid":
+        if posting_level == "unknown":
+            return (
+                False,
+                f"Seniority mismatch (unknown_seniority): '{posting.title}' has no verified Mid-level seniority indicator.",
+            )
+        if posting_level != "mid":
+            return (
+                False,
+                f"Seniority mismatch: '{posting.title}' ({posting_level}) does not match Mid-level target.",
+            )
+    elif norm_target == "senior":
+        if posting_level == "unknown":
+            return (
+                False,
+                f"Seniority mismatch (unknown_seniority): '{posting.title}' has no verified Senior seniority indicator.",
+            )
+        if posting_level != "senior":
+            return (
+                False,
+                f"Seniority mismatch: '{posting.title}' ({posting_level}) does not match Senior target.",
+            )
+    elif norm_target in ("staff_principal", "lead_manager"):
+        if posting_level == "unknown":
+            return (
+                False,
+                f"Seniority mismatch (unknown_seniority): '{posting.title}' has no verified {target_seniority} indicator.",
+            )
+        if posting_level in ("junior", "mid"):
+            return (
+                False,
+                f"Seniority mismatch: '{posting.title}' ({posting_level}) does not match {target_seniority} target.",
+            )
+
+    return True, None
+
+
+def is_work_mode_compatible(
+    posting: JobPosting,
+    target_work_mode: Optional[str],
+) -> tuple[bool, Optional[str]]:
+    """Enforce explicit work-mode preferences without relaxing onsite/hybrid into remote-only."""
+    target = (target_work_mode or "").strip().lower()
+    if not target:
+        return True, None
+
+    posting_mode = (posting.work_mode or "").strip().lower()
+    is_remote_only_source = posting.source in ("jobicy", "remotive", "himalayas")
+    if target == "onsite" and (posting_mode == "remote" or is_remote_only_source):
+        return False, f"Work-mode mismatch: remote posting '{posting.title}' does not match onsite requirement."
+    if target == "remote" and posting_mode in ("onsite", "hybrid"):
+        return False, f"Work-mode mismatch: {posting_mode} posting '{posting.title}' does not match remote requirement."
+    if target == "hybrid":
+        if posting_mode in ("remote", "onsite") or is_remote_only_source:
+            return False, f"Work-mode mismatch: '{posting.title}' ({posting_mode or posting.source}) does not match hybrid requirement."
+    return True, None
+
+
 def evaluate_posting_relevance(
     posting: JobPosting,
     target_role: str,
     target_location: str,
+    *,
+    target_seniority: Optional[str] = None,
+    target_work_mode: Optional[str] = None,
 ) -> tuple[bool, Optional[str]]:
-    """Evaluate role and geographic eligibility, returning (is_relevant, rejection_reason)."""
+    """Evaluate role, seniority, work-mode, and strict geographic eligibility."""
     if not is_role_relevant(posting, target_role):
         return (
             False,
             f"Role mismatch: '{posting.title}' does not match target role '{target_role}'.",
         )
+
+    seniority_ok, seniority_reason = is_seniority_compatible(posting, target_seniority)
+    if not seniority_ok:
+        return False, seniority_reason
+
+    mode_ok, mode_reason = is_work_mode_compatible(posting, target_work_mode)
+    if not mode_ok:
+        return False, mode_reason
 
     geo = _detect_geography(target_location)
     loc_lower = (posting.location or "").strip().lower()
@@ -582,22 +749,49 @@ def evaluate_posting_relevance(
             f"Geographic mismatch: '{posting.location}' is restricted outside India.",
         )
 
-    # For specific local-city/country searches, exclude unknown geography when not from a
-    # country-specific provider and not explicitly remote-eligible.
+    geo_class = classify_posting_geography(posting, target_location)
+    explicit_work_mode = (target_work_mode or "").strip().lower()
     if geo in ("india", "us"):
-        if not loc_lower or loc_lower == "remote":
-            if posting.source != "youth4work":
+        if explicit_work_mode == "remote":
+            if geo_class in ("country_remote", "worldwide_remote"):
+                return True, None
+            if geo_class == "local_city" and is_remote_posting:
+                return True, None
+            if geo_class == "unknown":
                 return (
                     False,
-                    f"Unknown geography ('{posting.location or 'None'}') cannot be verified for '{target_location}'.",
+                    f"Unknown geographic eligibility ('{posting.location or 'None'}') cannot be verified for '{target_location}'.",
                 )
-        if is_remote_posting and any(
-            reg in loc_lower for reg in ("emea", "latam", "europe only", "americas")
-        ):
             return (
                 False,
-                f"Geographic eligibility mismatch: '{posting.location}' does not cover '{target_location}'.",
+                f"Work-mode/geographic mismatch: non-remote posting '{posting.location}' does not satisfy Remote requirement.",
             )
+
+        if geo_class in ("local_city", "country_remote", "worldwide_remote"):
+            return True, None
+        if geo_class == "other_country" and is_same_country_posting(posting, target_location):
+            return True, None
+        if geo_class == "unknown":
+            return (
+                False,
+                f"Unknown geographic eligibility ('{posting.location or 'None'}') cannot be verified for '{target_location}'.",
+            )
+        return (
+            False,
+            f"Geographic eligibility mismatch: '{posting.location}' does not cover '{target_location}'.",
+        )
+
+    if geo == "remote" and geo_class == "other_country":
+        return (
+            False,
+            f"Geographic eligibility mismatch: '{posting.location}' is country-restricted rather than worldwide remote.",
+        )
+
+    if geo == "remote" and geo_class == "unknown" and not is_remote_posting and loc_lower != "remote":
+        return (
+            False,
+            f"Unknown geographic eligibility ('{posting.location or 'None'}') cannot be verified as worldwide remote.",
+        )
 
     return True, None
 
@@ -735,7 +929,11 @@ def execute_search_plan(
             kept = 0
             for item in raw_items:
                 ok, reason_msg = evaluate_posting_relevance(
-                    item, plan.original_role, plan.original_location
+                    item,
+                    plan.original_role,
+                    plan.original_location,
+                    target_seniority=plan.seniority,
+                    target_work_mode=plan.work_mode,
                 )
                 if ok:
                     relevant_postings.append(item)
@@ -807,10 +1005,12 @@ def execute_search_plan(
             f"({', '.join(role_variants[:2])}) in '{initial_loc}'."
         )
 
-    # Round 2: Geographically compatible remote fallback (strictly filtered)
+    # Round 2: Geographically compatible remote fallback (only when work_mode allows remote)
+    explicit_mode = (plan.work_mode or "").strip().lower()
     if (
         len(dedup.unique_postings) < plan.target_posting_count
         and max_expansion_rounds >= 2
+        and explicit_mode not in ("onsite", "hybrid")
     ):
         geo = _detect_geography(plan.original_location)
         remote_providers, _ = select_providers(

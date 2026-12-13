@@ -54,6 +54,7 @@ class _SpyProvider(JobsProvider):
                 title="Data Analyst",
                 company="Acme Analytics",
                 location="Bangalore, India",
+                experience="Mid-level (2-4 years)",
                 description="Analyze business metrics with SQL and Python.",
                 skills=["SQL", "Python"],
                 url="https://jobs.example/da-api-1",

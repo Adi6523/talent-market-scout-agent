@@ -228,6 +228,8 @@ export interface CompensationAnalysis {
   predicted_median_salary: number | null;
   mixed_currencies_detected: string[];
   mixed_periods_detected: string[];
+  requested_currency?: string | null;
+  currency_mismatch_note?: string | null;
   supporting_evidence_count: number;
 }
 

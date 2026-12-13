@@ -291,6 +291,71 @@ def classify_posting_geography(
     return "other_country"
 
 
+def is_same_country_posting(
+    posting: JobPosting,
+    target_location: str = "",
+) -> bool:
+    """Return True only when a non-remote posting is physically located in the target country."""
+    target_country, _ = _extract_target_country_and_city(target_location)
+    if target_country not in ("india", "usa"):
+        return False
+
+    loc_lower = (posting.location or "").strip().lower()
+    mode_lower = (posting.work_mode or "").strip().lower()
+    is_remote = (
+        mode_lower in {"remote", "work-from-home"}
+        or posting.source == "jobicy"
+        or (posting.source == "arbeitnow" and bool(posting.raw_metadata.get("remote")))
+        or loc_lower in {"remote", "worldwide", "global", "anywhere"}
+    )
+    if is_remote:
+        return False
+
+    if target_country == "india":
+        return posting.source == "youth4work" or any(
+            h in loc_lower
+            for h in (
+                "india",
+                "pune",
+                "bangalore",
+                "bengaluru",
+                "mumbai",
+                "delhi",
+                "hyderabad",
+                "chennai",
+                "karnataka",
+                "maharashtra",
+                "noida",
+                "gurugram",
+                "gurgaon",
+                "kolkata",
+                "ahmedabad",
+            )
+        )
+
+    return any(
+        h in loc_lower
+        for h in (
+            "usa",
+            "united states",
+            "u.s.",
+            "texas",
+            "tx",
+            "austin",
+            "dallas",
+            "houston",
+            "california",
+            "new york",
+            "seattle",
+            "chicago",
+            "boston",
+            "san francisco",
+            "atlanta",
+            "denver",
+        )
+    )
+
+
 def _infer_posting_country(posting: JobPosting) -> str:
     meta_country = str(posting.raw_metadata.get("country") or "").strip()
     if meta_country:
@@ -465,6 +530,7 @@ def analyze_compensation(
     total_analyzed_postings: Optional[int] = None,
     target_location: str = "",
     min_percentile_observations: int = 1,
+    requested_currency: Optional[str] = None,
 ) -> CompensationAnalysis:
     """Compute deterministic Compensation analytics using ONLY employer-disclosed salaries.
 
@@ -496,6 +562,7 @@ def analyze_compensation(
 
     total_disclosed = sum(len(items) for items in disclosed_cohorts.values())
     total_predicted = sum(len(items) for items in predicted_cohorts.values())
+    req_curr = (requested_currency or "").strip().upper() or None
 
     pred_currency: Optional[str] = None
     pred_min: Optional[float] = None
@@ -537,6 +604,12 @@ def analyze_compensation(
             predicted_minimum_salary=pred_min,
             predicted_maximum_salary=pred_max,
             predicted_median_salary=pred_median,
+            requested_currency=req_curr,
+            currency_mismatch_note=(
+                f"Requested currency '{req_curr}' was not available in retrieved postings."
+                if req_curr and pred_currency and pred_currency != req_curr
+                else None
+            ),
             supporting_evidence_count=0,
         )
 
@@ -566,11 +639,23 @@ def analyze_compensation(
                 "middle_50_range": [sp25, sp75],
             }
 
+    matching_cohorts = (
+        {k: v for k, v in disclosed_cohorts.items() if k[1] == req_curr}
+        if req_curr
+        else {}
+    )
+    cohort_pool = matching_cohorts if matching_cohorts else disclosed_cohorts
     primary_key, primary_records = max(
-        disclosed_cohorts.items(),
+        cohort_pool.items(),
         key=lambda kv: (len(kv[1]), kv[0][0], kv[0][1], kv[0][2]),
     )
     primary_segment, primary_currency, primary_period = primary_key
+    mismatch_note: Optional[str] = None
+    if req_curr and primary_currency != req_curr:
+        mismatch_note = (
+            f"Requested currency '{req_curr}' was not available in employer-disclosed "
+            f"postings; reporting un-converted {primary_currency} figures."
+        )
     if len(primary_records) >= min_percentile_observations:
         p25, median, p75 = _compute_percentiles(primary_records)
         mid_50: Optional[tuple[float, float]] = (p25, p75)
@@ -612,6 +697,8 @@ def analyze_compensation(
         predicted_median_salary=pred_median,
         mixed_currencies_detected=all_currencies if len(all_currencies) > 1 else [],
         mixed_periods_detected=all_periods if len(all_periods) > 1 else [],
+        requested_currency=req_curr,
+        currency_mismatch_note=mismatch_note,
         segmented_compensation=segmented,
         supporting_evidence_count=len(primary_records),
     )
@@ -764,6 +851,7 @@ def analyze_market(
     llm: Optional[BaseChatModel] = None,
     errors: Optional[list[str]] = None,
     target_location: str = "",
+    requested_currency: Optional[str] = None,
 ) -> MarketAnalytics:
     """Run deterministic Demand, Compensation, and Skills analysis with batch support.
 
@@ -800,6 +888,7 @@ def analyze_market(
         total_analyzed_postings=total_count,
         target_location=target_location,
         min_percentile_observations=MIN_DISCLOSED_SALARY_OBSERVATIONS,
+        requested_currency=requested_currency,
     )
     skills = analyze_skills(
         aggregated_unique,

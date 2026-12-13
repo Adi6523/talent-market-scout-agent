@@ -69,6 +69,8 @@ class CompensationAnalysis(BaseModel):
     predicted_median_salary: Optional[float] = None
     mixed_currencies_detected: list[str] = Field(default_factory=list)
     mixed_periods_detected: list[str] = Field(default_factory=list)
+    requested_currency: Optional[str] = None
+    currency_mismatch_note: Optional[str] = None
     segmented_compensation: dict[str, dict[str, Any]] = Field(default_factory=dict)
     supporting_evidence_count: int = Field(default=0, ge=0)
 

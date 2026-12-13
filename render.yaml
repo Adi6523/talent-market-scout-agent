@@ -1,15 +1,14 @@
+# Render Free Web Service Blueprint ($0/month).
+# NOTE: Render Free uses ephemeral container storage — SQLite research history and
+# LangGraph checkpoints at /tmp/scout_api.db reset on restarts, sleeps, or redeploys.
 services:
   - type: web
     name: talent-market-scout-api
     runtime: python
-    plan: starter
+    plan: free
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.api.main:app --host 0.0.0.0 --port $PORT --workers 1
     healthCheckPath: /api/health
-    disk:
-      name: scout-sqlite-data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.11
@@ -18,7 +17,7 @@ services:
       - key: GEMINI_MODEL
         value: gemini-2.5-flash
       - key: SCOUT_API_DB_PATH
-        value: /var/data/scout_api.db
+        value: /tmp/scout_api.db
       - key: CORS_ALLOWED_ORIGINS
         sync: false
       - key: ADZUNA_APP_ID

@@ -358,4 +358,4 @@ pytest -v -m integration
 - `ADZUNA_APP_ID`, `ADZUNA_APP_KEY`, and `JOOBLE_API_KEY` are optional; when unconfigured in `.env`, those providers are gracefully skipped.
 - Neither Youth4work (in sampled responses) nor Arbeitnow returns structured `salary_min`, `salary_max`, or `currency` fields; missing salary data is reported as unavailable rather than fabricated.
 - `POST /api/research/{id}/approve` executes search, analytics, and brief generation synchronously in a FastAPI worker thread, so intermediate sub-node progress is not streamed mid-execution.
-- Single-node SQLite persistence (`data/scout_api.db`) is intended for single-process `uvicorn` (`--workers 1`).
+- Single-node SQLite persistence (`data/scout_api.db` locally, or `/tmp/scout_api.db` on Render Free) is intended for single-process `uvicorn` (`--workers 1`). On Render Free, filesystem storage is ephemeral, so SQLite research history and LangGraph checkpoints reset after service restarts, sleeps, or redeployments.

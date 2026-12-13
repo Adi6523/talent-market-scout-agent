@@ -19,15 +19,25 @@ from app.graph.nodes import (
     analyze_market_node,
     assess_clarity_node,
     clarification_node,
-    execute_search_node,
+    collect_search_results_node,
+    expand_search_node,
     generate_market_brief_node,
     intake_node,
+    prepare_search_node,
+    search_agent_node,
+    search_plan_approval_node,
     search_planning_node,
 )
-from app.graph.routing import route_clarity
+from app.graph.routing import (
+    route_clarity,
+    route_search_expansion,
+    route_search_plan_approval,
+)
 from app.graph.state import AgentState
 from app.llm.gemini import get_gemini_llm
 from app.services.jobs_provider import JobsProvider
+from app.services.orchestrator import build_configured_providers
+from app.tools.jobs_tools import create_search_jobs_tool
 
 
 def create_thread_config(thread_id: Optional[str] = None) -> dict[str, dict[str, str]]:
@@ -141,22 +151,43 @@ def build_scout_graph(
     llm: Optional[BaseChatModel] = None,
     checkpointer: Optional[BaseCheckpointSaver] = None,
     providers: Optional[dict[str, JobsProvider]] = None,
+    require_plan_approval: bool = True,
 ) -> CompiledStateGraph:
-    """Build the full Talent Market Scout workflow with search planning and execution.
+    """Build the full Talent Market Scout workflow with tool-calling and conditional expansion.
 
     Flow:
         START -> intake -> assess_clarity -> route_clarity
             - "clarify"  -> clarify (interrupt) -> assess_clarity
-            - "continue" -> plan_search -> execute_search -> END
+            - "continue" -> plan_search -> [approve_search_plan] -> prepare_search
+                         -> search_agent -> tools_condition -> tools (ToolNode)
+                         -> collect_search_results -> route_search_expansion
+                         - "expand_search" -> expand_search -> search_agent
+                         - "analyze" -> analyze_market -> generate_market_brief -> END
     """
     saver = checkpointer if checkpointer is not None else MemorySaver()
     builder = StateGraph(AgentState)
+
+    tool_providers = providers if providers is not None else build_configured_providers()[0]
+    search_jobs_tool = create_search_jobs_tool(tool_providers)
+    tool_list = [search_jobs_tool]
 
     builder.add_node("intake", partial(intake_node, llm=llm))
     builder.add_node("assess_clarity", partial(assess_clarity_node, llm=llm))
     builder.add_node("clarify", clarification_node)
     builder.add_node("plan_search", partial(search_planning_node, llm=llm))
-    builder.add_node("execute_search", partial(execute_search_node, providers=providers))
+    if require_plan_approval:
+        builder.add_node("approve_search_plan", search_plan_approval_node)
+    builder.add_node("prepare_search", partial(prepare_search_node, providers=providers))
+    builder.add_node(
+        "search_agent",
+        partial(search_agent_node, llm=llm, tools=tool_list),
+    )
+    builder.add_node("tools", ToolNode(tool_list))
+    builder.add_node(
+        "collect_search_results",
+        partial(collect_search_results_node, providers=providers),
+    )
+    builder.add_node("expand_search", partial(expand_search_node, providers=providers))
     builder.add_node("analyze_market", partial(analyze_market_node, llm=llm))
     builder.add_node("generate_market_brief", partial(generate_market_brief_node, llm=llm))
 
@@ -171,8 +202,39 @@ def build_scout_graph(
             "continue": "plan_search",
         },
     )
-    builder.add_edge("plan_search", "execute_search")
-    builder.add_edge("execute_search", "analyze_market")
+    if require_plan_approval:
+        builder.add_edge("plan_search", "approve_search_plan")
+        builder.add_conditional_edges(
+            "approve_search_plan",
+            route_search_plan_approval,
+            {
+                "execute": "prepare_search",
+                "reapprove": "approve_search_plan",
+                "reject": END,
+            },
+        )
+    else:
+        builder.add_edge("plan_search", "prepare_search")
+
+    builder.add_edge("prepare_search", "search_agent")
+    builder.add_conditional_edges(
+        "search_agent",
+        tools_condition,
+        {
+            "tools": "tools",
+            END: "collect_search_results",
+        },
+    )
+    builder.add_edge("tools", "collect_search_results")
+    builder.add_conditional_edges(
+        "collect_search_results",
+        route_search_expansion,
+        {
+            "expand_search": "expand_search",
+            "analyze": "analyze_market",
+        },
+    )
+    builder.add_edge("expand_search", "search_agent")
     builder.add_edge("analyze_market", "generate_market_brief")
     builder.add_edge("generate_market_brief", END)
 

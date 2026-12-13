@@ -1,0 +1,94 @@
+{
+  "executive_summary": "The analyzed sample consists of 1 unique worldwide remote posting from Databento with full compensation transparency. Key skills identified include Python, APIs, C++, and Rust. Due to the limited sample size of 1 posting, broader market demand must be interpreted cautiously.",
+  "key_insights": [
+    {
+      "insight": "Observed sample demand consists of a single worldwide remote posting.",
+      "confidence": "Low",
+      "supporting_posting_count": 1,
+      "evidence": "Total analyzed unique postings equal 1, categorized under worldwide remote geographic breakdown.",
+      "metric_source": "demand",
+      "metric_value": 1.0
+    },
+    {
+      "insight": "Compensation is fully disclosed for the analyzed posting, offering an annual salary range.",
+      "confidence": "High",
+      "supporting_posting_count": 1,
+      "evidence": "Salary disclosure percentage is 100.0 with a median salary of 117500.0 USD.",
+      "metric_source": "compensation",
+      "metric_value": 117500.0
+    },
+    {
+      "insight": "Python is identified as a core required skill in the analyzed posting.",
+      "confidence": "High",
+      "supporting_posting_count": 1,
+      "evidence": "Python appears in the top skills list with 100.0 percentage occurrence.",
+      "metric_source": "skills",
+      "metric_value": 1.0
+    }
+  ],
+  "recommendations": {
+    "suggested_job_title": "Python Developer",
+    "salary_band": "USD 117,500 (annual, middle 50%)",
+    "top_skills": [
+      "Python",
+      "APIs",
+      "C++",
+      "Rust"
+    ]
+  },
+  "hiring_outlook": "Competitive",
+  "hiring_outlook_reason": "The sample size is restricted to a single worldwide remote posting, requiring broader sourcing to accurately gauge local market competitiveness.",
+  "run_notes": {
+    "original_hiring_request": "Find Python Developer jobs in Pune, India.",
+    "clarification_questions_asked": [],
+    "clarification_answers": {},
+    "postings_analysed": 1,
+    "source_posting_counts": {
+      "jobicy": 1
+    },
+    "geographic_breakdown": {
+      "worldwide_remote": 1
+    },
+    "location_distribution": {
+      "Anywhere": 1
+    },
+    "provider_coverage": {
+      "youth4work": {
+        "raw_results": 0,
+        "relevant_results": 0,
+        "unique_results": 0,
+        "retained_results": 0,
+        "failures": 0
+      },
+      "arbeitnow": {
+        "raw_results": 0,
+        "relevant_results": 0,
+        "unique_results": 0,
+        "retained_results": 0,
+        "failures": 0
+      },
+      "jobicy": {
+        "raw_results": 1,
+        "relevant_results": 1,
+        "unique_results": 1,
+        "retained_results": 1,
+        "failures": 0
+      }
+    },
+    "assumptions": [
+      "All volume, compensation, and skill metrics are computed deterministically over deduplicated postings.",
+      "Observed posting counts and employer concentration reflect only the retrieved sample, not total market-wide demand.",
+      "Salary disclosure percentages reflect only the retrieved sample, not market-wide salary transparency.",
+      "Compensation statistics reflect annual USD postings only."
+    ],
+    "relevant_limitations": [
+      "Skipped provider 'arbeitnow': Arbeitnow covers Europe/UK/international remote roles and lacks Indian local coverage.",
+      "Skipped provider 'jobicy': Jobicy provides remote-only listings and is reserved for remote searches/fallback.",
+      "Expanded role search from 'Python Developer' to meaningful variants (Python Software Engineer, Back End Python Developer) in 'Pune, India'.",
+      "Expanded Round 2 to geographically filtered remote listings for 'Pune, India'.",
+      "Unconfigured provider 'adzuna': ADZUNA_APP_ID / ADZUNA_APP_KEY not configured in environment.",
+      "Unconfigured provider 'jooble': JOOBLE_API_KEY not configured in environment.",
+      "Small sample size (1 < 5 threshold): hiring outlook is directional only."
+    ]
+  }
+}

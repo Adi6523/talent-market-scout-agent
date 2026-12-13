@@ -173,22 +173,90 @@ def _save_outputs(
         (out_dir / "market_brief.md").write_text("\n".join(lines), encoding="utf-8")
 
 
-def run_sample_a() -> dict[str, Any]:
-    request = "Find Data Analyst jobs in Bangalore, India."
+def _invoke_sample_graph(
+    *,
+    request: str,
+    answer_fn: Any = None,
+) -> tuple[dict[str, Any], str, bool, list[dict[str, Any]], list[str], dict[str, Any], bool]:
+    """Run build_scout_graph() through clarification and search-plan approval interrupts."""
     graph = build_scout_graph(checkpointer=MemorySaver())
     config = create_thread_config()
     thread_id = config["configurable"]["thread_id"]
 
     result = graph.invoke(create_initial_state(request), config=config)
-    interrupted = "__interrupt__" in result and bool(result["__interrupt__"])
+    transcript_rounds: list[dict[str, Any]] = []
+    all_questions: list[str] = []
+    all_answers: dict[str, Any] = {}
+    clarification_round = 0
+    plan_approved = False
+
+    while "__interrupt__" in result and result["__interrupt__"]:
+        payload = result["__interrupt__"][0].value
+        interrupt_type = payload.get("type") if isinstance(payload, dict) else None
+
+        if interrupt_type == "search_plan_approval":
+            plan_approved = True
+            result = graph.invoke(
+                Command(
+                    resume={
+                        "action": "approve",
+                        "feedback": "Approved automated sample search plan.",
+                    }
+                ),
+                config=config,
+            )
+            continue
+
+        clarification_round += 1
+        questions = list(payload.get("questions") or []) if isinstance(payload, dict) else []
+        answers = (
+            {q: answer_fn(q) for q in questions}
+            if answer_fn is not None
+            else {q: q for q in questions}
+        )
+        all_questions.extend(questions)
+        all_answers.update(answers)
+        transcript_rounds.append(
+            {
+                "round": clarification_round,
+                "thread_id": thread_id,
+                "ambiguity_reasons": list(payload.get("ambiguity_reasons") or []),
+                "questions_asked": questions,
+                "answers_provided": answers,
+            }
+        )
+        result = graph.invoke(Command(resume=answers), config=config)
+
+    return (
+        result,
+        thread_id,
+        clarification_round > 0,
+        transcript_rounds,
+        all_questions,
+        all_answers,
+        plan_approved,
+    )
+
+
+def run_sample_a() -> dict[str, Any]:
+    request = "Find Data Analyst jobs in Bangalore, India."
+    (
+        result,
+        thread_id,
+        clarification_required,
+        _rounds,
+        questions_asked,
+        answers_provided,
+        _plan_approved,
+    ) = _invoke_sample_graph(request=request)
 
     metadata = _build_run_metadata(
         sample_name="Sample Run A - Clear Request",
         original_request=request,
         thread_id=thread_id,
-        clarification_required=interrupted,
-        questions_asked=list(result.get("clarifying_questions") or []),
-        answers_provided=dict(result.get("clarification_answers") or {}),
+        clarification_required=clarification_required,
+        questions_asked=questions_asked,
+        answers_provided=answers_provided,
         final_state=result,
     )
     _save_outputs(
@@ -207,39 +275,21 @@ def run_sample_a() -> dict[str, Any]:
 
 def run_sample_b() -> dict[str, Any]:
     request = "Find Engineer jobs in Texas."
-    graph = build_scout_graph(checkpointer=MemorySaver())
-    config = create_thread_config()
-    thread_id = config["configurable"]["thread_id"]
-
-    result = graph.invoke(create_initial_state(request), config=config)
-    transcript_rounds: list[dict[str, Any]] = []
-    all_questions: list[str] = []
-    all_answers: dict[str, Any] = {}
-
-    round_num = 0
-    while "__interrupt__" in result and result["__interrupt__"]:
-        round_num += 1
-        payload = result["__interrupt__"][0].value
-        questions = list(payload.get("questions") or [])
-        answers = {q: _answer_for_question(q) for q in questions}
-        all_questions.extend(questions)
-        all_answers.update(answers)
-        transcript_rounds.append(
-            {
-                "round": round_num,
-                "thread_id": thread_id,
-                "ambiguity_reasons": list(payload.get("ambiguity_reasons") or []),
-                "questions_asked": questions,
-                "answers_provided": answers,
-            }
-        )
-        result = graph.invoke(Command(resume=answers), config=config)
+    (
+        result,
+        thread_id,
+        clarification_required,
+        transcript_rounds,
+        all_questions,
+        all_answers,
+        _plan_approved,
+    ) = _invoke_sample_graph(request=request, answer_fn=_answer_for_question)
 
     transcript = {
         "sample_name": "Sample Run B - Ambiguous Request",
         "original_request": request,
         "thread_id": thread_id,
-        "interrupt_occurred": round_num > 0,
+        "interrupt_occurred": clarification_required,
         "resumed_with_same_thread_id": True,
         "rounds": transcript_rounds,
         "final_clarified_fields": {
@@ -255,7 +305,7 @@ def run_sample_b() -> dict[str, Any]:
         sample_name="Sample Run B - Ambiguous Request",
         original_request=request,
         thread_id=thread_id,
-        clarification_required=round_num > 0,
+        clarification_required=clarification_required,
         questions_asked=all_questions,
         answers_provided=all_answers,
         final_state=result,

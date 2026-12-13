@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field, field_validator
 
 ConfidenceLevel = Literal["High", "Medium", "Low"]
 HiringOutlook = Literal["Favourable", "Competitive", "Hard to fill"]
+OutlookBasis = Literal["sufficient_evidence", "insufficient_evidence"]
 MetricSource = Literal["demand", "compensation", "skills"]
 
 
@@ -92,6 +93,15 @@ class RunNotes(BaseModel):
     clarification_questions_asked: list[str] = Field(default_factory=list)
     clarification_answers: dict[str, Any] = Field(default_factory=dict)
     postings_analysed: int = Field(..., ge=0)
+    source_posting_counts: dict[str, int] = Field(default_factory=dict)
+    geographic_breakdown: dict[str, int] = Field(default_factory=dict)
+    location_distribution: dict[str, int] = Field(default_factory=dict)
+    provider_coverage: dict[str, dict[str, int]] = Field(default_factory=dict)
+    providers_skipped: dict[str, str] = Field(default_factory=dict)
+    providers_remote_fallback: dict[str, str] = Field(default_factory=dict)
+    provider_execution_status: dict[str, str] = Field(default_factory=dict)
+    rejection_reasons: list[dict[str, str]] = Field(default_factory=list)
+    search_outcome_breakdown: dict[str, int] = Field(default_factory=dict)
     assumptions: list[str] = Field(default_factory=list)
     relevant_limitations: list[str] = Field(default_factory=list)
 
@@ -134,6 +144,10 @@ class MarketBrief(BaseModel):
     key_insights: list[KeyInsight] = Field(..., min_length=1)
     recommendations: BriefRecommendations
     hiring_outlook: HiringOutlook
+    outlook_basis: OutlookBasis = Field(
+        default="sufficient_evidence",
+        description="Whether sample size and local coverage support a definitive hiring outlook.",
+    )
     hiring_outlook_reason: str
     run_notes: RunNotes
 

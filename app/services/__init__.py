@@ -1,5 +1,6 @@
 """External service abstractions and job provider adapters."""
 
+from app.services.adzuna_provider import AdzunaJobsProvider
 from app.services.analytics import (
     analyze_compensation,
     analyze_demand,
@@ -9,6 +10,7 @@ from app.services.analytics import (
     normalize_skill,
 )
 from app.services.arbeitnow_provider import ArbeitnowJobsProvider
+from app.services.jobicy_provider import JobicyJobsProvider
 from app.services.jobs_provider import (
     JobPosting,
     JobSearchQuery,
@@ -18,6 +20,7 @@ from app.services.jobs_provider import (
     ProviderRateLimitError,
     ProviderTimeoutError,
 )
+from app.services.jooble_provider import JoobleJobsProvider
 from app.services.market_brief import (
     BriefValidationError,
     generate_market_brief,
@@ -37,6 +40,9 @@ __all__ = [
     "ProviderHTTPError",
     "Youth4workJobsProvider",
     "ArbeitnowJobsProvider",
+    "AdzunaJobsProvider",
+    "JoobleJobsProvider",
+    "JobicyJobsProvider",
     "analyze_demand",
     "analyze_compensation",
     "analyze_skills",

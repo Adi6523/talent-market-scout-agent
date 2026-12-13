@@ -1,0 +1,124 @@
+{
+  "scenario": "03_ml_engineer_india",
+  "request": "Find Machine Learning Engineer jobs in India.",
+  "thread_id": "984f6708-0162-4368-b598-1b3a32dec54b",
+  "clarification_rounds": [
+    {
+      "round": 1,
+      "thread_id": "984f6708-0162-4368-b598-1b3a32dec54b",
+      "questions": [
+        "Could you specify a particular city or region within India for the search?"
+      ],
+      "answers": {
+        "Could you specify a particular city or region within India for the search?": "Bangalore, India"
+      }
+    }
+  ],
+  "clarified_role": "Machine Learning Engineer",
+  "clarified_location": "Bangalore, India",
+  "providers_selected": [
+    "youth4work"
+  ],
+  "providers_skipped_and_reasons": {
+    "adzuna": "ADZUNA_APP_ID / ADZUNA_APP_KEY not configured in environment.",
+    "jooble": "JOOBLE_API_KEY not configured in environment.",
+    "arbeitnow": "Arbeitnow covers Europe/UK/international remote roles and lacks Indian local coverage.",
+    "jobicy": "Jobicy provides remote-only listings and is reserved for remote searches/fallback."
+  },
+  "providers_actually_called": [
+    "arbeitnow",
+    "jobicy",
+    "youth4work"
+  ],
+  "provider_stats": {
+    "youth4work": {
+      "raw_results": 5,
+      "relevant_results": 5,
+      "unique_results": 3,
+      "retained_results": 3,
+      "failures": 0
+    },
+    "arbeitnow": {
+      "raw_results": 0,
+      "relevant_results": 0,
+      "unique_results": 0,
+      "retained_results": 0,
+      "failures": 0
+    },
+    "jobicy": {
+      "raw_results": 0,
+      "relevant_results": 0,
+      "unique_results": 0,
+      "retained_results": 0,
+      "failures": 0
+    }
+  },
+  "total_raw_postings_fetched": 5,
+  "irrelevant_postings_excluded": 0,
+  "duplicates_removed": 2,
+  "unique_postings_after_deduplication": 3,
+  "truncated_postings_count": 0,
+  "unique_postings_retained": 3,
+  "geographic_breakdown": {
+    "local_city": 3
+  },
+  "country_distribution": {
+    "India": 3
+  },
+  "location_distribution": {
+    "Bangalore": 3
+  },
+  "predicted_salary_count": 0,
+  "employer_disclosed_salary_count": 0,
+  "compensation_status": "unavailable",
+  "salary_segment": null,
+  "segmented_compensation": {},
+  "description_availability": {
+    "with_description": 0,
+    "missing_description": 3
+  },
+  "top_skills": [
+    {
+      "skill": "Python",
+      "count": 3,
+      "percentage": 100.0
+    },
+    {
+      "skill": "Automation",
+      "count": 2,
+      "percentage": 66.67
+    },
+    {
+      "skill": "AWS Developer",
+      "count": 2,
+      "percentage": 66.67
+    },
+    {
+      "skill": "Machine Learning",
+      "count": 2,
+      "percentage": 66.67
+    },
+    {
+      "skill": "Software Engineering",
+      "count": 2,
+      "percentage": 66.67
+    },
+    {
+      "skill": "Data Management",
+      "count": 1,
+      "percentage": 33.33
+    },
+    {
+      "skill": "Deployment",
+      "count": 1,
+      "percentage": 33.33
+    },
+    {
+      "skill": "Evaluation",
+      "count": 1,
+      "percentage": 33.33
+    }
+  ],
+  "final_brief_generated": true,
+  "errors": []
+}

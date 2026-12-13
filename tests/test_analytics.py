@@ -190,12 +190,13 @@ def test_compensation_multiple_salaries_with_missing_and_predicted() -> None:
     ]
     res = analyze_compensation(postings)
     assert res.status == "available"
-    assert res.postings_with_salary == 3
+    assert res.postings_with_salary == 2
     assert res.postings_without_salary == 1
-    assert res.salary_disclosure_percentage == 75.0
+    assert res.salary_disclosure_percentage == 50.0
     assert res.median_salary == 100000.0
     assert res.disclosed_count == 2
     assert res.predicted_count == 1
+    assert res.predicted_median_salary == 100000.0
 
 
 def test_compensation_does_not_mix_currencies_or_periods() -> None:
@@ -343,6 +344,7 @@ def test_scout_graph_stores_market_analytics_in_agent_state() -> None:
         llm=llm,
         checkpointer=MemorySaver(),
         providers={"youth4work": _MockY4W()},
+        require_plan_approval=False,
     )
     result = graph.invoke(
         create_initial_state("Data Analyst, Bangalore"),

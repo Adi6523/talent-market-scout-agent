@@ -6,9 +6,10 @@ import json
 import sys
 from typing import Any
 
+from langgraph.checkpoint.memory import MemorySaver
 from langgraph.types import Command
 
-from app.graph.builder import build_graph, create_thread_config
+from app.graph.builder import build_graph, build_scout_graph, create_thread_config
 from app.graph.state import create_initial_state
 from app.utils.config import ConfigurationError, load_settings
 
@@ -35,26 +36,67 @@ def _print_state_summary(state: dict[str, Any]) -> None:
         "clarification_answers": state.get("clarification_answers"),
         "clarification_completed": state.get("clarification_completed"),
         "clarification_attempts": state.get("clarification_attempts"),
+        "search_plan_approval_status": state.get("search_plan_approval_status"),
+        "approval_attempts": state.get("approval_attempts"),
+        "postings_retained": len(state.get("job_postings") or []),
+        "market_brief_generated": state.get("market_brief") is not None,
         "errors": state.get("errors"),
     }
     print(json.dumps(summary, indent=2))
 
 
-def run_hiring_request(request_text: str) -> dict[str, Any]:
-    """Execute the Phase 1 LangGraph workflow for a single hiring request.
+def _prompt_plan_approval(payload: dict[str, Any]) -> dict[str, Any]:
+    """Prompt the CLI user to approve, modify, or reject the generated search plan."""
+    review = payload.get("search_plan_review") or {}
+    validation_error = payload.get("validation_error")
 
-    Demonstrates:
-    - Unique thread ID creation
-    - Initial graph invocation (intake -> assess_clarity -> conditional route)
-    - HITL interruption via interrupt() when ambiguous
-    - Resumption via Command(resume=...) using the same thread ID
+    _print_header("SEARCH PLAN APPROVAL REQUIRED (Graph Interrupted)")
+    if validation_error:
+        print(f"Validation error from previous response: {validation_error}\n")
+    print(json.dumps(review, indent=2))
+
+    choice = input("\nAction [approve / modify / reject]: ").strip().lower()
+    if choice in ("approve", "a", "yes", "y"):
+        feedback = input("Optional approval note (Enter to skip): ").strip()
+        res: dict[str, Any] = {"action": "approve"}
+        if feedback:
+            res["feedback"] = feedback
+        return res
+
+    if choice in ("reject", "r", "no", "n", "cancel"):
+        reason = input("Rejection reason (Enter for default): ").strip()
+        res = {"action": "reject"}
+        if reason:
+            res["feedback"] = reason
+        return res
+
+    if choice in ("modify", "m", "edit"):
+        print(
+            "Enter modifications as JSON (e.g. "
+            '{"country": "India", "target_posting_count": 30, "work_mode": "hybrid"}):'
+        )
+        raw_json = input("Modifications JSON: ").strip()
+        try:
+            mods = json.loads(raw_json) if raw_json else {}
+        except json.JSONDecodeError as exc:
+            return {"action": "modify", "modifications": {}, "feedback": f"Invalid JSON: {exc}"}
+        return {"action": "modify", "modifications": mods}
+
+    return {"action": choice}
+
+
+def run_hiring_request(request_text: str, *, full_scout: bool = True) -> dict[str, Any]:
+    """Execute the LangGraph workflow for a single hiring request.
+
+    Supports both interactive clarification and interactive search-plan approval
+    over the same thread_id.
     """
-    graph = build_graph()
+    graph = build_scout_graph(checkpointer=MemorySaver()) if full_scout else build_graph()
     config = create_thread_config()
     thread_id = config["configurable"]["thread_id"]
     initial_state = create_initial_state(request_text)
 
-    _print_header("STAGE 1: INITIAL GRAPH INVOCATION (Intake & Clarity Assessment)")
+    _print_header("STAGE 1: INITIAL GRAPH INVOCATION")
     print(f"Thread ID: {thread_id}")
     print(f"Hiring Request: {request_text}")
 
@@ -66,6 +108,16 @@ def run_hiring_request(request_text: str) -> dict[str, Any]:
             round_num += 1
             interrupt_info = result["__interrupt__"][0]
             payload = getattr(interrupt_info, "value", interrupt_info)
+            interrupt_type = payload.get("type") if isinstance(payload, dict) else None
+
+            if interrupt_type == "search_plan_approval":
+                resume_payload = _prompt_plan_approval(payload)
+                _print_header(
+                    f"RESUMING GRAPH EXECUTION (Search Plan Approval - Thread {thread_id})"
+                )
+                result = graph.invoke(Command(resume=resume_payload), config=config)
+                continue
+
             questions = payload.get("questions", []) if isinstance(payload, dict) else []
             reasons = (
                 payload.get("ambiguity_reasons", []) if isinstance(payload, dict) else []
@@ -93,13 +145,14 @@ def run_hiring_request(request_text: str) -> dict[str, Any]:
             print(f"Resuming Thread ID: {thread_id}")
             result = graph.invoke(Command(resume=user_answers), config=config)
 
-        _print_header("STAGE 4: EXECUTION COMPLETED (After Clarification)")
+        _print_header("EXECUTION COMPLETED")
     else:
-        _print_header("STAGE 2: CLARITY CHECK PASSED (Clarification Skipped)")
-        print("Request is sufficiently clear. Routed directly to END.")
-        _print_header("STAGE 3: EXECUTION COMPLETED")
+        _print_header("EXECUTION COMPLETED")
 
     _print_state_summary(result)
+    if result.get("market_brief_markdown"):
+        _print_header("MARKET BRIEF (MARKDOWN)")
+        print(result["market_brief_markdown"])
     return result
 
 

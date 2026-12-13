@@ -1,0 +1,91 @@
+{
+  "executive_summary": "Analysis of 25 unique postings reveals a strong emphasis on country-eligible remote roles featuring competitive salary disclosures. Top demanded skills are heavily concentrated in Artificial Intelligence and Machine Learning. Employer activity within the sample shows notable concentration led by 1Password.",
+  "key_insights": [
+    {
+      "insight": "High employer concentration is present in the sample data, with 1Password leading postings.",
+      "confidence": "High",
+      "supporting_posting_count": 7,
+      "evidence": "1Password accounts for 7 out of the 25 unique analyzed postings.",
+      "metric_source": "demand",
+      "metric_value": 7.0
+    },
+    {
+      "insight": "Compensation data is robustly disclosed across the sample postings.",
+      "confidence": "High",
+      "supporting_posting_count": 21,
+      "evidence": "21 out of 25 postings include salary disclosure, representing an 84.0 percent disclosure rate with a median annual salary of 175000.0 USD.",
+      "metric_source": "compensation",
+      "metric_value": 84.0
+    },
+    {
+      "insight": "Artificial Intelligence is the most frequently requested skill in the analyzed job sample.",
+      "confidence": "High",
+      "supporting_posting_count": 17,
+      "evidence": "Artificial Intelligence appears in 17 out of 25 postings, representing 68.0 percent of the sample.",
+      "metric_source": "skills",
+      "metric_value": 68.0
+    }
+  ],
+  "recommendations": {
+    "suggested_job_title": "Software Engineer",
+    "salary_band": "USD 147,500 - 248,000 (annual, middle 50%)",
+    "top_skills": [
+      "Artificial Intelligence",
+      "Machine Learning",
+      "Go",
+      "NLP",
+      "Python"
+    ]
+  },
+  "hiring_outlook": "Competitive",
+  "hiring_outlook_reason": "The sample exhibits strong salary transparency and specific technical requirements centered around AI and ML, indicating a competitive landscape for qualified candidates.",
+  "run_notes": {
+    "original_hiring_request": "Find Engineer jobs in Texas.",
+    "clarification_questions_asked": [],
+    "clarification_answers": {
+      "What specific engineering discipline or specialization are you looking for (e.g., Software, Mechanical, Civil)?": "Software Engineer",
+      "Do you have a specific city or metro area in Texas in mind for this role?": "Austin, TX"
+    },
+    "postings_analysed": 25,
+    "source_posting_counts": {
+      "jobicy": 25
+    },
+    "geographic_breakdown": {
+      "country_remote": 25
+    },
+    "location_distribution": {
+      "USA": 18,
+      "Canada,  USA": 7
+    },
+    "provider_coverage": {
+      "arbeitnow": {
+        "raw_results": 0,
+        "relevant_results": 0,
+        "unique_results": 0,
+        "retained_results": 0,
+        "failures": 0
+      },
+      "jobicy": {
+        "raw_results": 25,
+        "relevant_results": 25,
+        "unique_results": 25,
+        "retained_results": 25,
+        "failures": 0
+      }
+    },
+    "assumptions": [
+      "All volume, compensation, and skill metrics are computed deterministically over deduplicated postings.",
+      "Observed posting counts and employer concentration reflect only the retrieved sample, not total market-wide demand.",
+      "Salary disclosure percentages reflect only the retrieved sample, not market-wide salary transparency.",
+      "Compensation statistics reflect annual USD postings only."
+    ],
+    "relevant_limitations": [
+      "Skipped provider 'youth4work': Youth4work only covers Indian jobs and does not support US geographic searches.",
+      "Skipped provider 'arbeitnow': Arbeitnow primarily covers Europe/UK/international remote roles with limited US local coverage.",
+      "Skipped provider 'jobicy': Jobicy provides remote-only listings and is reserved for remote searches/fallback.",
+      "Expanded Round 2 to geographically filtered remote listings for 'Austin, TX'.",
+      "Unconfigured provider 'adzuna': ADZUNA_APP_ID / ADZUNA_APP_KEY not configured in environment.",
+      "Unconfigured provider 'jooble': JOOBLE_API_KEY not configured in environment."
+    ]
+  }
+}

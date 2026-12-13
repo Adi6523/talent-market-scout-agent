@@ -41,12 +41,24 @@ class AgentState(TypedDict):
     is_clear: bool
     ambiguity_reasons: list[str]
     clarifying_questions: list[str]
+    clarification_questions_asked: list[str]
     clarification_answers: dict[str, Any]
     clarification_completed: bool
     clarification_attempts: int
     max_clarification_attempts: int
     search_plan: Optional[dict[str, Any]]
+    # Search plan approval status: "pending", "approved", "modified", "rejected", or "invalid".
+    search_plan_approval_status: Optional[str]
+    # Validated SearchPlan dict explicitly approved by the user for execution.
+    approved_search_plan: Optional[dict[str, Any]]
+    # Optional user feedback, modification summary, or validation error from plan review.
+    approval_feedback: Optional[str]
+    # Number of search-plan approval / modification / invalid-response cycles completed.
+    approval_attempts: int
     job_postings: list[dict[str, Any]]
+    raw_relevant_postings: list[dict[str, Any]]
+    pending_search_calls: list[dict[str, Any]]
+    search_exhausted: bool
     search_history: list[dict[str, Any]]
     expansion_rounds_used: int
     duplicate_count: int
@@ -84,12 +96,20 @@ def create_initial_state(
         is_clear=False,
         ambiguity_reasons=[],
         clarifying_questions=[],
+        clarification_questions_asked=[],
         clarification_answers={},
         clarification_completed=False,
         clarification_attempts=0,
         max_clarification_attempts=max_clarification_attempts,
         search_plan=None,
+        search_plan_approval_status=None,
+        approved_search_plan=None,
+        approval_feedback=None,
+        approval_attempts=0,
         job_postings=[],
+        raw_relevant_postings=[],
+        pending_search_calls=[],
+        search_exhausted=False,
         search_history=[],
         expansion_rounds_used=0,
         duplicate_count=0,

@@ -1,47 +1,53 @@
 {
   "sample_name": "Sample Run A - Clear Request",
   "original_request": "Find Data Analyst jobs in Bangalore, India.",
-  "thread_id": "296c3a66-98f1-4222-b870-b2a724fddb0c",
-  "execution_timestamp": "2026-12-12T16:42:51.618171+00:00",
+  "thread_id": "8048d0da-e808-469f-830d-71337bdf0cf4",
+  "execution_timestamp": "2026-12-13T08:58:25.380921+00:00",
   "clarification_required": false,
   "questions_asked": [],
   "answers_provided": {},
   "search_plan": {
     "original_role": "Data Analyst",
     "original_location": "Bangalore, India",
+    "country": "India",
     "title_variations": [
       "Data Analyst",
+      "Data Analytics Specialist",
       "Business Data Analyst",
-      "Data Analytics Specialist"
+      "Junior Data Analyst"
     ],
     "location_variations": [
       "Bangalore, India",
       "Karnataka, India",
-      "Remote"
+      "Remote, India"
     ],
     "seniority": null,
     "work_mode": null,
     "job_type": "full-time",
     "date_range": null,
-    "target_posting_count": 20,
+    "target_posting_count": 50,
     "selected_providers": [
       "youth4work"
     ],
     "search_queries": [
       "Data Analyst Bangalore",
+      "Data Analytics Specialist Bangalore",
       "Business Data Analyst Bangalore",
-      "Data Analyst Remote India"
+      "Data Analyst India"
     ],
-    "expansion_strategy": "Start with exact role and location matching on Youth4work. If results are sparse, expand location to include broader Karnataka region and remote listings across India."
+    "expansion_strategy": "If initial results in Bangalore are insufficient, expand location variations to broader regions within Karnataka and nationwide remote listings, while broadening title variations to include BI Analyst and Reporting Analyst."
   },
   "providers_selected": [
     "youth4work"
   ],
   "providers_skipped_and_reasons": {
-    "arbeitnow": "Arbeitnow covers Europe/UK/international remote roles and lacks Indian local coverage."
+    "adzuna": "ADZUNA_APP_ID / ADZUNA_APP_KEY not configured in environment.",
+    "jooble": "JOOBLE_API_KEY not configured in environment.",
+    "arbeitnow": "Arbeitnow covers Europe/UK/international remote roles and lacks Indian local coverage.",
+    "jobicy": "Jobicy provides remote-only listings and is reserved for remote searches/fallback."
   },
-  "total_raw_postings_fetched": 2,
-  "irrelevant_postings_excluded": 0,
+  "total_raw_postings_fetched": 4,
+  "irrelevant_postings_excluded": 2,
   "invalid_postings_excluded": 0,
   "duplicates_removed": 0,
   "unique_postings_after_deduplication": 2,
@@ -119,7 +125,10 @@
   "final_brief_generation_status": "generated",
   "errors_and_limitations": [
     "Skipped provider 'arbeitnow': Arbeitnow covers Europe/UK/international remote roles and lacks Indian local coverage.",
-    "Expanded role search from 'Data Analyst' to meaningful variants (Business Data Analyst, Data Analytics Specialist) in 'Bangalore, India'.",
-    "Expanded Round 2 to geographically filtered remote listings for 'Bangalore, India'."
+    "Skipped provider 'jobicy': Jobicy provides remote-only listings and is reserved for remote searches/fallback.",
+    "Expanded role search from 'Data Analyst' to meaningful variants (Data Analytics Specialist, Business Data Analyst) in 'Bangalore, India'.",
+    "Expanded Round 2 to geographically filtered remote listings for 'Bangalore, India'.",
+    "Unconfigured provider 'adzuna': ADZUNA_APP_ID / ADZUNA_APP_KEY not configured in environment.",
+    "Unconfigured provider 'jooble': JOOBLE_API_KEY not configured in environment."
   ]
 }

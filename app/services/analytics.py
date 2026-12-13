@@ -8,7 +8,7 @@ import statistics
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from datetime import date
-from typing import Iterable, Optional, Sequence
+from typing import Any, Iterable, Literal, Optional, Sequence
 
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import HumanMessage, SystemMessage
@@ -28,6 +28,7 @@ from app.services.jobs_provider import JobPosting
 
 
 DEFAULT_ANALYSIS_BATCH_SIZE = 200
+MIN_DISCLOSED_SALARY_OBSERVATIONS = 5
 
 SKILL_ALIASES: dict[str, str] = {
     "python": "Python",
@@ -163,36 +164,148 @@ def _strip_html(text: str) -> str:
     return re.sub(r"<[^>]+>", " ", text)
 
 
-def extract_posting_skills(posting: JobPosting) -> set[str]:
-    """Extract and normalize unique skills from skills, tags, and description."""
+def _extract_structured_skills(posting: JobPosting) -> set[str]:
+    """Extract normalized skills from structured posting.skills and tags only."""
     found: set[str] = set()
-
     for raw in posting.skills:
         norm = normalize_skill(raw)
         if norm:
             found.add(norm)
-
     extra_tags = getattr(posting, "tags", None)
     if isinstance(extra_tags, Iterable) and not isinstance(extra_tags, (str, bytes)):
         for tag in extra_tags:
             norm = normalize_skill(str(tag))
             if norm:
                 found.add(norm)
-
     raw_meta_tags = posting.raw_metadata.get("tags")
     if isinstance(raw_meta_tags, list):
         for tag in raw_meta_tags:
             norm = normalize_skill(str(tag))
             if norm:
                 found.add(norm)
+    return found
 
+
+def _extract_description_skills(posting: JobPosting) -> set[str]:
+    """Extract normalized skills from HTML-stripped posting description."""
+    found: set[str] = set()
     if posting.description:
         plain_text = _strip_html(posting.description)
         for pattern, canonical in _DESCRIPTION_SKILL_PATTERNS:
             if pattern.search(plain_text):
                 found.add(canonical)
-
     return found
+
+
+def extract_posting_skills(posting: JobPosting) -> set[str]:
+    """Extract and normalize unique skills from skills, tags, and description."""
+    return _extract_structured_skills(posting) | _extract_description_skills(posting)
+
+
+_STATE_ONLY_NAMES = {"texas", "california", "karnataka", "maharashtra", "new york state"}
+_BROAD_REGIONS = {"apac", "emea", "latam", "europe", "asia", "americas", "north america"}
+
+
+def _extract_target_country_and_city(target_location: str) -> tuple[Optional[str], Optional[str]]:
+    """Extract normalized (country, city) from target_location without treating states as cities."""
+    clean = (target_location or "").strip().lower()
+    if not clean:
+        return None, None
+    if clean in {"worldwide", "global", "anywhere", "remote"}:
+        return "worldwide", None
+
+    parts = [p.strip() for p in clean.split(",") if p.strip()]
+    first = parts[0] if parts else ""
+
+    country: Optional[str] = None
+    if any(h in clean for h in ("india", "bangalore", "bengaluru", "pune", "mumbai", "delhi", "hyderabad", "chennai")):
+        country = "india"
+    elif any(h in clean for h in ("usa", "united states", "u.s.", "texas", "tx", "austin", "dallas", "houston", "california", "new york")):
+        country = "usa"
+
+    city: Optional[str] = None
+    if first and first not in {"india", "usa", "united states", "u.s.", "tx", "remote", "worldwide"} and first not in _STATE_ONLY_NAMES:
+        city = first
+
+    return country, city
+
+
+def classify_posting_geography(
+    posting: JobPosting,
+    target_location: str = "",
+) -> Literal["local_city", "other_country", "country_remote", "worldwide_remote", "unknown"]:
+    """Classify a posting into local_city, other_country, country_remote, worldwide_remote, or unknown."""
+    loc_raw = (posting.location or "").strip()
+    loc_lower = loc_raw.lower()
+    mode_lower = (posting.work_mode or "").strip().lower()
+
+    if not loc_lower or loc_lower == "unspecified":
+        return "unknown"
+
+    is_remote = (
+        mode_lower in {"remote", "work-from-home"}
+        or posting.source == "jobicy"
+        or (posting.source == "arbeitnow" and bool(posting.raw_metadata.get("remote")))
+        or loc_lower in {"remote", "worldwide", "global", "anywhere"}
+    )
+
+    target_country, target_city = _extract_target_country_and_city(target_location)
+
+    if is_remote:
+        if any(w in loc_lower for w in ("worldwide", "global", "anywhere")):
+            return "worldwide_remote"
+        if loc_lower == "remote":
+            return "unknown"
+
+        if target_country == "india":
+            if any(h in loc_lower for h in ("india", "bangalore", "bengaluru", "pune", "mumbai", "delhi", "hyderabad", "chennai")):
+                return "country_remote"
+        elif target_country == "usa":
+            if any(h in loc_lower for h in ("usa", "united states", "u.s.", "us only", "austin", "texas")):
+                return "country_remote"
+        elif target_country == "worldwide":
+            # Country-restricted remote postings (e.g. 'USA' only) are not worldwide-eligible
+            return "other_country"
+
+        # Broad regions like APAC or EMEA without explicit country eligibility -> unknown
+        loc_tokens = {t.strip("., ") for t in loc_lower.replace(",", " ").split() if t.strip("., ")}
+        if loc_tokens & _BROAD_REGIONS:
+            return "unknown"
+        return "other_country"
+
+    # Physical / non-remote posting
+    if target_city and target_city in loc_lower:
+        return "local_city"
+
+    if target_country == "india" and (
+        posting.source == "youth4work"
+        or any(h in loc_lower for h in ("india", "pune", "bangalore", "bengaluru", "mumbai", "delhi", "hyderabad", "chennai", "karnataka", "maharashtra"))
+    ):
+        return "other_country"
+
+    if target_country == "usa" and any(
+        h in loc_lower for h in ("usa", "united states", "texas", "tx", "austin", "dallas", "houston", "california", "new york")
+    ):
+        return "other_country"
+
+    return "other_country"
+
+
+def _infer_posting_country(posting: JobPosting) -> str:
+    meta_country = str(posting.raw_metadata.get("country") or "").strip()
+    if meta_country:
+        return meta_country.upper() if len(meta_country) <= 3 else meta_country
+    if posting.source == "youth4work":
+        return "India"
+    loc = (posting.location or "").strip()
+    if not loc:
+        return "Unspecified"
+    low = loc.lower()
+    if any(w in low for w in ("worldwide", "global", "anywhere")):
+        return "Worldwide"
+    if "," in loc:
+        return loc.split(",")[-1].strip() or "Unspecified"
+    return loc
 
 
 def analyze_demand(
@@ -200,6 +313,7 @@ def analyze_demand(
     *,
     total_analyzed_postings: Optional[int] = None,
     duplicate_excluded_count: int = 0,
+    target_location: str = "",
 ) -> DemandAnalysis:
     """Compute deterministic Demand & Volume analytics over unique postings."""
     total_count = (
@@ -212,11 +326,19 @@ def analyze_demand(
     employer_counter: Counter[str] = Counter()
     date_counter: Counter[str] = Counter()
     provider_counter: Counter[str] = Counter()
+    geo_counter: Counter[str] = Counter()
+    country_counter: Counter[str] = Counter()
+    location_counter: Counter[str] = Counter()
     missing_company_count = 0
     missing_date_count = 0
 
     for posting in unique_postings:
         provider_counter[posting.source] += 1
+        geo_cat = classify_posting_geography(posting, target_location)
+        geo_counter[geo_cat] += 1
+        country_counter[_infer_posting_country(posting)] += 1
+        loc_label = (posting.location or "").strip() or "Unspecified"
+        location_counter[loc_label] += 1
 
         company = (posting.company or "").strip()
         if company:
@@ -251,6 +373,9 @@ def analyze_demand(
         employer_counts=dict(sorted_employers),
         posting_date_distribution=date_dist,
         provider_counts=dict(sorted(provider_counter.items())),
+        geographic_breakdown=dict(geo_counter),
+        country_distribution=dict(sorted(country_counter.items(), key=lambda kv: (-kv[1], kv[0]))),
+        location_distribution=dict(sorted(location_counter.items(), key=lambda kv: (-kv[1], kv[0]))),
         supporting_evidence_counts={
             "with_company": unique_count - missing_company_count,
             "with_date": unique_count - missing_date_count,
@@ -266,6 +391,7 @@ class _ParsedSalary:
     currency: str
     period: str
     is_predicted: bool
+    segment: str = "local"
 
 
 def _normalize_period(raw_period: Optional[str]) -> str:
@@ -279,7 +405,10 @@ def _normalize_period(raw_period: Optional[str]) -> str:
     return val
 
 
-def _parse_salary_record(posting: JobPosting) -> tuple[Optional[_ParsedSalary], bool]:
+def _parse_salary_record(
+    posting: JobPosting,
+    target_location: str = "",
+) -> tuple[Optional[_ParsedSalary], bool]:
     """Return (ParsedSalary, is_malformed). Missing salaries return (None, False)."""
     s_min = posting.salary_min
     s_max = posting.salary_max
@@ -304,6 +433,8 @@ def _parse_salary_record(posting: JobPosting) -> tuple[Optional[_ParsedSalary], 
         posting.raw_metadata.get("salary_is_predicted")
         or str(posting.raw_metadata.get("salary_type") or "").strip().lower() == "predicted"
     )
+    geo_cat = classify_posting_geography(posting, target_location)
+    segment = "remote" if geo_cat in {"country_remote", "worldwide_remote"} else "local"
 
     return (
         _ParsedSalary(
@@ -313,17 +444,33 @@ def _parse_salary_record(posting: JobPosting) -> tuple[Optional[_ParsedSalary], 
             currency=currency,
             period=period,
             is_predicted=is_predicted,
+            segment=segment,
         ),
         False,
     )
+
+
+def _compute_percentiles(records: list[_ParsedSalary]) -> tuple[float, float, float]:
+    midpoints = sorted(r.midpoint for r in records)
+    if len(midpoints) == 1:
+        val = round(midpoints[0], 2)
+        return val, val, val
+    q25, q50, q75 = statistics.quantiles(midpoints, n=4, method="inclusive")
+    return round(q25, 2), round(q50, 2), round(q75, 2)
 
 
 def analyze_compensation(
     unique_postings: Sequence[JobPosting],
     *,
     total_analyzed_postings: Optional[int] = None,
+    target_location: str = "",
+    min_percentile_observations: int = 1,
 ) -> CompensationAnalysis:
-    """Compute deterministic Compensation analytics without fabricating or mixing units."""
+    """Compute deterministic Compensation analytics using ONLY employer-disclosed salaries.
+
+    Algorithmically predicted salaries are excluded from disclosed statistics and
+    reported separately. Local and remote salaries are segmented and never mixed.
+    """
     total_count = (
         total_analyzed_postings
         if total_analyzed_postings is not None
@@ -331,26 +478,50 @@ def analyze_compensation(
     )
     unique_count = len(unique_postings)
 
-    cohorts: dict[tuple[str, str], list[_ParsedSalary]] = defaultdict(list)
+    disclosed_cohorts: dict[tuple[str, str, str], list[_ParsedSalary]] = defaultdict(list)
+    predicted_cohorts: dict[tuple[str, str], list[_ParsedSalary]] = defaultdict(list)
     without_salary = 0
     malformed_count = 0
 
     for posting in unique_postings:
-        parsed, is_malformed = _parse_salary_record(posting)
+        parsed, is_malformed = _parse_salary_record(posting, target_location)
         if is_malformed:
             malformed_count += 1
         elif parsed is None:
             without_salary += 1
+        elif parsed.is_predicted:
+            predicted_cohorts[(parsed.currency, parsed.period)].append(parsed)
         else:
-            cohorts[(parsed.currency, parsed.period)].append(parsed)
+            disclosed_cohorts[(parsed.segment, parsed.currency, parsed.period)].append(parsed)
 
-    total_valid_salary = sum(len(items) for items in cohorts.values())
-    if total_valid_salary == 0:
-        reason = (
-            "Only malformed salary records were found."
-            if malformed_count > 0
-            else "No structured salary information available in retrieved postings."
+    total_disclosed = sum(len(items) for items in disclosed_cohorts.values())
+    total_predicted = sum(len(items) for items in predicted_cohorts.values())
+
+    pred_currency: Optional[str] = None
+    pred_min: Optional[float] = None
+    pred_max: Optional[float] = None
+    pred_median: Optional[float] = None
+    if total_predicted > 0:
+        pred_key, pred_records = max(
+            predicted_cohorts.items(),
+            key=lambda kv: (len(kv[1]), kv[0][0], kv[0][1]),
         )
+        pred_currency = pred_key[0]
+        pred_min = min(r.min_val for r in pred_records)
+        pred_max = max(r.max_val for r in pred_records)
+        _, pred_median, _ = _compute_percentiles(pred_records)
+
+    if total_disclosed == 0:
+        if total_predicted > 0:
+            reason = (
+                "Only algorithmically predicted salaries were found; "
+                "no employer-disclosed salaries available."
+            )
+        elif malformed_count > 0:
+            reason = "Only malformed salary records were found."
+        else:
+            reason = "No structured salary information available in retrieved postings."
+
         return CompensationAnalysis(
             status="unavailable",
             unavailable_reason=reason,
@@ -360,29 +531,57 @@ def analyze_compensation(
             postings_without_salary=without_salary,
             salary_disclosure_percentage=0.0,
             malformed_excluded_count=malformed_count,
+            disclosed_count=0,
+            predicted_count=total_predicted,
+            predicted_currency=pred_currency,
+            predicted_minimum_salary=pred_min,
+            predicted_maximum_salary=pred_max,
+            predicted_median_salary=pred_median,
             supporting_evidence_count=0,
         )
 
-    all_currencies = sorted({curr for curr, _ in cohorts.keys()})
-    all_periods = sorted({per for _, per in cohorts.keys()})
+    all_currencies = sorted({curr for _, curr, _ in disclosed_cohorts.keys()})
+    all_periods = sorted({per for _, _, per in disclosed_cohorts.keys()})
+
+    segmented: dict[str, dict[str, Any]] = {}
+    for seg_name in ("local", "remote"):
+        seg_cohorts = {
+            (curr, per): recs
+            for (seg, curr, per), recs in disclosed_cohorts.items()
+            if seg == seg_name
+        }
+        if seg_cohorts:
+            (s_curr, s_per), s_recs = max(
+                seg_cohorts.items(),
+                key=lambda kv: (len(kv[1]), kv[0][0], kv[0][1]),
+            )
+            sp25, smed, sp75 = _compute_percentiles(s_recs)
+            segmented[seg_name] = {
+                "count": len(s_recs),
+                "currency": s_curr,
+                "salary_period": s_per,
+                "minimum_salary": min(r.min_val for r in s_recs),
+                "maximum_salary": max(r.max_val for r in s_recs),
+                "median_salary": smed,
+                "middle_50_range": [sp25, sp75],
+            }
 
     primary_key, primary_records = max(
-        cohorts.items(),
-        key=lambda kv: (len(kv[1]), kv[0][0], kv[0][1]),
+        disclosed_cohorts.items(),
+        key=lambda kv: (len(kv[1]), kv[0][0], kv[0][1], kv[0][2]),
     )
-    primary_currency, primary_period = primary_key
-
-    midpoints = sorted(r.midpoint for r in primary_records)
-    if len(midpoints) == 1:
-        p25 = median = p75 = midpoints[0]
+    primary_segment, primary_currency, primary_period = primary_key
+    if len(primary_records) >= min_percentile_observations:
+        p25, median, p75 = _compute_percentiles(primary_records)
+        mid_50: Optional[tuple[float, float]] = (p25, p75)
     else:
-        q25, q50, q75 = statistics.quantiles(midpoints, n=4, method="inclusive")
-        p25, median, p75 = round(q25, 2), round(q50, 2), round(q75, 2)
+        p25 = None
+        median = None
+        p75 = None
+        mid_50 = None
 
-    disclosed_count = sum(1 for r in primary_records if not r.is_predicted)
-    predicted_count = sum(1 for r in primary_records if r.is_predicted)
     disclosure_pct = (
-        round((total_valid_salary / unique_count) * 100.0, 2)
+        round((total_disclosed / unique_count) * 100.0, 2)
         if unique_count > 0
         else 0.0
     )
@@ -392,22 +591,28 @@ def analyze_compensation(
         unavailable_reason=None,
         total_analyzed_postings=total_count,
         unique_postings=unique_count,
-        postings_with_salary=total_valid_salary,
+        postings_with_salary=total_disclosed,
         postings_without_salary=without_salary,
         salary_disclosure_percentage=disclosure_pct,
         malformed_excluded_count=malformed_count,
         currency=primary_currency,
         salary_period=primary_period,
+        salary_segment=primary_segment,
         minimum_salary=min(r.min_val for r in primary_records),
         maximum_salary=max(r.max_val for r in primary_records),
         median_salary=median,
         percentile_25=p25,
         percentile_75=p75,
-        middle_50_range=(p25, p75),
-        disclosed_count=disclosed_count,
-        predicted_count=predicted_count,
+        middle_50_range=mid_50,
+        disclosed_count=total_disclosed,
+        predicted_count=total_predicted,
+        predicted_currency=pred_currency,
+        predicted_minimum_salary=pred_min,
+        predicted_maximum_salary=pred_max,
+        predicted_median_salary=pred_median,
         mixed_currencies_detected=all_currencies if len(all_currencies) > 1 else [],
         mixed_periods_detected=all_periods if len(all_periods) > 1 else [],
+        segmented_compensation=segmented,
         supporting_evidence_count=len(primary_records),
     )
 
@@ -494,14 +699,30 @@ def analyze_skills(
 
     skill_counter: Counter[str] = Counter()
     postings_with_skills = 0
+    postings_with_description = 0
     missing_description_count = 0
+    structured_tag_postings = 0
+    description_extracted_postings = 0
+    llm_extracted_postings = 0
 
     for idx, posting in enumerate(unique_postings):
-        if not (posting.description or "").strip():
+        if (posting.description or "").strip():
+            postings_with_description += 1
+        else:
             missing_description_count += 1
-        posting_skills = extract_posting_skills(posting)
-        if extra_skills_by_index and idx in extra_skills_by_index:
-            posting_skills = posting_skills | extra_skills_by_index[idx]
+
+        struct_skills = _extract_structured_skills(posting)
+        desc_skills = _extract_description_skills(posting)
+        llm_skills = extra_skills_by_index.get(idx, set()) if extra_skills_by_index else set()
+
+        if struct_skills:
+            structured_tag_postings += 1
+        if desc_skills:
+            description_extracted_postings += 1
+        if llm_skills:
+            llm_extracted_postings += 1
+
+        posting_skills = struct_skills | desc_skills | llm_skills
         if posting_skills:
             postings_with_skills += 1
             for skill in posting_skills:
@@ -524,9 +745,15 @@ def analyze_skills(
         unique_postings=unique_count,
         postings_with_skills=postings_with_skills,
         postings_without_skills=unique_count - postings_with_skills,
+        postings_with_description=postings_with_description,
         missing_description_count=missing_description_count,
         top_skills=top_skills,
         evidence_counts={name: cnt for name, cnt in sorted_skills},
+        skill_provenance={
+            "postings_from_structured_tags": structured_tag_postings,
+            "postings_from_description_rules": description_extracted_postings,
+            "postings_from_llm_extraction": llm_extracted_postings,
+        },
     )
 
 
@@ -536,6 +763,7 @@ def analyze_market(
     batch_size: int = DEFAULT_ANALYSIS_BATCH_SIZE,
     llm: Optional[BaseChatModel] = None,
     errors: Optional[list[str]] = None,
+    target_location: str = "",
 ) -> MarketAnalytics:
     """Run deterministic Demand, Compensation, and Skills analysis with batch support.
 
@@ -565,10 +793,13 @@ def analyze_market(
         aggregated_unique,
         total_analyzed_postings=total_count,
         duplicate_excluded_count=dedup.duplicate_count,
+        target_location=target_location,
     )
     compensation = analyze_compensation(
         aggregated_unique,
         total_analyzed_postings=total_count,
+        target_location=target_location,
+        min_percentile_observations=MIN_DISCLOSED_SALARY_OBSERVATIONS,
     )
     skills = analyze_skills(
         aggregated_unique,

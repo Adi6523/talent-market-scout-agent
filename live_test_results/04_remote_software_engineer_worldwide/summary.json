@@ -1,0 +1,201 @@
+{
+  "scenario": "04_remote_software_engineer_worldwide",
+  "request": "Find Remote Software Engineer jobs worldwide.",
+  "thread_id": "61ec5f48-0735-4f6d-aed4-b6a7277722d3",
+  "clarification_rounds": [
+    {
+      "round": 1,
+      "thread_id": "61ec5f48-0735-4f6d-aed4-b6a7277722d3",
+      "questions": [
+        "Could you please specify a target country, region, or city for the search instead of worldwide?",
+        "What specific technology stack or engineering discipline (e.g., Frontend, Backend, DevOps) are you looking for?"
+      ],
+      "answers": {
+        "Could you please specify a target country, region, or city for the search instead of worldwide?": "Worldwide",
+        "What specific technology stack or engineering discipline (e.g., Frontend, Backend, DevOps) are you looking for?": "Backend Software Engineer"
+      }
+    },
+    {
+      "round": 2,
+      "thread_id": "61ec5f48-0735-4f6d-aed4-b6a7277722d3",
+      "questions": [
+        "Could you please specify a target country, region, or time zone for the remote search instead of worldwide?"
+      ],
+      "answers": {
+        "Could you please specify a target country, region, or time zone for the remote search instead of worldwide?": "Worldwide"
+      }
+    },
+    {
+      "round": 3,
+      "thread_id": "61ec5f48-0735-4f6d-aed4-b6a7277722d3",
+      "questions": [
+        "Could you please specify a target country, region, or time zone for the remote search?"
+      ],
+      "answers": {
+        "Could you please specify a target country, region, or time zone for the remote search?": "Worldwide"
+      }
+    }
+  ],
+  "clarified_role": "Backend Software Engineer",
+  "clarified_location": "Worldwide",
+  "providers_selected": [
+    "jobicy",
+    "arbeitnow",
+    "youth4work"
+  ],
+  "providers_skipped_and_reasons": {
+    "adzuna": "ADZUNA_APP_ID / ADZUNA_APP_KEY not configured in environment.",
+    "jooble": "JOOBLE_API_KEY not configured in environment."
+  },
+  "providers_actually_called": [
+    "arbeitnow",
+    "jobicy",
+    "youth4work"
+  ],
+  "provider_stats": {
+    "jobicy": {
+      "raw_results": 50,
+      "relevant_results": 50,
+      "unique_results": 50,
+      "retained_results": 50,
+      "failures": 0
+    },
+    "arbeitnow": {
+      "raw_results": 3,
+      "relevant_results": 3,
+      "unique_results": 3,
+      "retained_results": 0,
+      "failures": 0
+    },
+    "youth4work": {
+      "raw_results": 0,
+      "relevant_results": 0,
+      "unique_results": 0,
+      "retained_results": 0,
+      "failures": 0
+    }
+  },
+  "total_raw_postings_fetched": 53,
+  "irrelevant_postings_excluded": 0,
+  "duplicates_removed": 0,
+  "unique_postings_after_deduplication": 53,
+  "truncated_postings_count": 3,
+  "unique_postings_retained": 50,
+  "geographic_breakdown": {
+    "other_country": 50
+  },
+  "country_distribution": {
+    "USA": 24,
+    "Argentina": 6,
+    "UK": 4,
+    "Mexico": 3,
+    "Europe": 2,
+    "Poland": 2,
+    "Australia": 1,
+    "Canada": 1,
+    "EMEA": 1,
+    "Germany": 1,
+    "Ireland": 1,
+    "LATAM": 1,
+    "Portugal": 1,
+    "Singapore": 1,
+    "Spain": 1
+  },
+  "location_distribution": {
+    "USA": 15,
+    "Argentina": 6,
+    "LATAM,  Canada,  USA": 3,
+    "Mexico": 3,
+    "Europe,  USA": 2,
+    "Poland": 2,
+    "Argentina,  Europe,  USA": 1,
+    "Australia": 1,
+    "Austria,  Croatia,  Germany,  Hungary,  Italy,  Portugal,  Spain,  UK": 1,
+    "Bulgaria,  Germany,  Ireland,  Netherlands,  Poland,  Portugal,  Spain,  UK,  USA": 1,
+    "Canada": 1,
+    "Canada,  USA": 1,
+    "Denmark,  Netherlands,  Portugal,  Spain,  UK": 1,
+    "EMEA": 1,
+    "EMEA,  Europe": 1,
+    "Europe": 1,
+    "France,  Germany,  Netherlands,  Spain,  UK": 1,
+    "Germany": 1,
+    "Ireland": 1,
+    "Ireland,  Japan,  Poland,  UK,  USA": 1,
+    "Italy,  Spain": 1,
+    "Japan,  Singapore": 1,
+    "LATAM": 1,
+    "Portugal": 1,
+    "UK": 1
+  },
+  "predicted_salary_count": 0,
+  "employer_disclosed_salary_count": 20,
+  "compensation_status": "available",
+  "salary_segment": "local",
+  "segmented_compensation": {
+    "local": {
+      "count": 15,
+      "currency": "USD",
+      "salary_period": "annual",
+      "minimum_salary": 100000.0,
+      "maximum_salary": 350000.0,
+      "median_salary": 225000.0,
+      "middle_50_range": [
+        190300.0,
+        236000.0
+      ]
+    }
+  },
+  "description_availability": {
+    "with_description": 50,
+    "missing_description": 0
+  },
+  "top_skills": [
+    {
+      "skill": "Artificial Intelligence",
+      "count": 41,
+      "percentage": 82.0
+    },
+    {
+      "skill": "AWS",
+      "count": 30,
+      "percentage": 60.0
+    },
+    {
+      "skill": "Python",
+      "count": 28,
+      "percentage": 56.0
+    },
+    {
+      "skill": "Go",
+      "count": 26,
+      "percentage": 52.0
+    },
+    {
+      "skill": "PostgreSQL",
+      "count": 23,
+      "percentage": 46.0
+    },
+    {
+      "skill": "React",
+      "count": 23,
+      "percentage": 46.0
+    },
+    {
+      "skill": "Kubernetes",
+      "count": 21,
+      "percentage": 42.0
+    },
+    {
+      "skill": "TypeScript",
+      "count": 21,
+      "percentage": 42.0
+    }
+  ],
+  "final_brief_generated": true,
+  "errors": [
+    "Gemini skill extraction fallback triggered: Error calling model 'gemini-2.5-flash' (RESOURCE_EXHAUSTED): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 22.33384109s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-3.5-flash-lite', 'location': 'global'}, 'quotaValue': '15'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '22s'}]}}",
+    "Gemini skill extraction fallback triggered: Error calling model 'gemini-2.5-flash' (RESOURCE_EXHAUSTED): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 20.296180714s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.5-flash-lite'}, 'quotaValue': '15'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '20s'}]}}",
+    "generate_market_brief used deterministic fallback after Gemini quota/rate-limit error: Error calling model 'gemini-2.5-flash' (RESOURCE_EXHAUSTED): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 17.532530071s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.5-flash-lite'}, 'quotaValue': '15'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '17s'}]}}"
+  ]
+}

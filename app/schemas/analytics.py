@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Literal, Optional
+from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -35,6 +35,9 @@ class DemandAnalysis(BaseModel):
     employer_counts: dict[str, int] = Field(default_factory=dict)
     posting_date_distribution: list[DateDistribution] = Field(default_factory=list)
     provider_counts: dict[str, int] = Field(default_factory=dict)
+    geographic_breakdown: dict[str, int] = Field(default_factory=dict)
+    country_distribution: dict[str, int] = Field(default_factory=dict)
+    location_distribution: dict[str, int] = Field(default_factory=dict)
     supporting_evidence_counts: dict[str, int] = Field(default_factory=dict)
 
 
@@ -51,6 +54,7 @@ class CompensationAnalysis(BaseModel):
     malformed_excluded_count: int = Field(default=0, ge=0)
     currency: Optional[str] = None
     salary_period: Optional[str] = None
+    salary_segment: Optional[str] = None
     minimum_salary: Optional[float] = None
     maximum_salary: Optional[float] = None
     median_salary: Optional[float] = None
@@ -59,8 +63,13 @@ class CompensationAnalysis(BaseModel):
     middle_50_range: Optional[tuple[float, float]] = None
     disclosed_count: int = Field(default=0, ge=0)
     predicted_count: int = Field(default=0, ge=0)
+    predicted_currency: Optional[str] = None
+    predicted_minimum_salary: Optional[float] = None
+    predicted_maximum_salary: Optional[float] = None
+    predicted_median_salary: Optional[float] = None
     mixed_currencies_detected: list[str] = Field(default_factory=list)
     mixed_periods_detected: list[str] = Field(default_factory=list)
+    segmented_compensation: dict[str, dict[str, Any]] = Field(default_factory=dict)
     supporting_evidence_count: int = Field(default=0, ge=0)
 
 
@@ -97,9 +106,11 @@ class SkillAnalysis(BaseModel):
     unique_postings: int = Field(..., ge=0)
     postings_with_skills: int = Field(default=0, ge=0)
     postings_without_skills: int = Field(default=0, ge=0)
+    postings_with_description: int = Field(default=0, ge=0)
     missing_description_count: int = Field(default=0, ge=0)
     top_skills: list[SkillCount] = Field(default_factory=list)
     evidence_counts: dict[str, int] = Field(default_factory=dict)
+    skill_provenance: dict[str, int] = Field(default_factory=dict)
 
 
 class MarketAnalytics(BaseModel):

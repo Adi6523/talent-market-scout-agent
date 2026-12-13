@@ -1,1 +1,35 @@
-[]
+[
+  {
+    "title": "Senior Software Engineer - React & Python",
+    "company": "Nearform",
+    "location": "USA",
+    "country": null,
+    "work_mode": "Remote",
+    "provider": "jobicy",
+    "url": "https://jobicy.com/jobs/161667-senior-software-engineer-react-python",
+    "posted_at": "2026-12-13",
+    "skills": []
+  },
+  {
+    "title": "Senior Software Engineer, Embedded",
+    "company": "Flipturn",
+    "location": "USA",
+    "country": null,
+    "work_mode": "Remote",
+    "provider": "jobicy",
+    "url": "https://jobicy.com/jobs/161650-senior-software-engineer-embedded",
+    "posted_at": "2026-12-13",
+    "skills": []
+  },
+  {
+    "title": "Senior Software Engineer, Developer Enablement",
+    "company": "Fleetio",
+    "location": "Canada,  Mexico,  USA",
+    "country": "USA",
+    "work_mode": "Remote",
+    "provider": "jobicy",
+    "url": "https://jobicy.com/jobs/161529-senior-software-engineer-developer-enablement",
+    "posted_at": "2026-12-13",
+    "skills": []
+  }
+]

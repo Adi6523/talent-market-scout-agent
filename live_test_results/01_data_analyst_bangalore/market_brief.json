@@ -1,0 +1,72 @@
+{
+  "executive_summary": "The Bangalore Data Analyst sample shows active hiring demand. SQL and Python remain core requirements across postings.",
+  "key_insights": [
+    {
+      "insight": "SQL is requested in 1 posting in the retrieved sample.",
+      "confidence": "Low",
+      "supporting_posting_count": 1,
+      "evidence": "Verified against SkillAnalysis top skills (1 posting).",
+      "metric_source": "skills",
+      "metric_value": 1.0
+    }
+  ],
+  "recommendations": {
+    "suggested_job_title": "Data Analyst",
+    "salary_band": null,
+    "top_skills": [
+      "SQL",
+      "Python"
+    ]
+  },
+  "hiring_outlook": "Competitive",
+  "outlook_basis": "insufficient_evidence",
+  "hiring_outlook_reason": "Based on a limited sample of 1 unique posting, market conclusions are preliminary.",
+  "run_notes": {
+    "original_hiring_request": "Find Data Analyst jobs in Bangalore, India.",
+    "clarification_questions_asked": [],
+    "clarification_answers": {},
+    "postings_analysed": 1,
+    "source_posting_counts": {
+      "youth4work": 1
+    },
+    "geographic_breakdown": {
+      "local_city": 1
+    },
+    "location_distribution": {
+      "Bangalore, India": 1
+    },
+    "provider_coverage": {
+      "youth4work": {
+        "raw_results": 4,
+        "relevant_results": 4,
+        "unique_results": 1,
+        "retained_results": 1,
+        "failures": 0
+      }
+    },
+    "providers_skipped": {},
+    "providers_remote_fallback": {},
+    "provider_execution_status": {
+      "youth4work": "executed"
+    },
+    "rejection_reasons": [],
+    "search_outcome_breakdown": {
+      "total_raw_postings_fetched": 4,
+      "irrelevant_postings_excluded": 0,
+      "duplicates_removed": 3,
+      "postings_retained_for_analysis": 1
+    },
+    "assumptions": [
+      "All volume, compensation, and skill metrics are computed deterministically over deduplicated postings.",
+      "Observed posting counts and employer concentration reflect only the retrieved sample, not total market-wide demand.",
+      "Salary disclosure percentages reflect only the retrieved sample, not market-wide salary transparency."
+    ],
+    "relevant_limitations": [
+      "Expanded role search from 'Data Analyst' to meaningful variants (Business Data Analyst, Reporting Analyst) in 'Bangalore, India'.",
+      "Expanded Round 2 to geographically filtered remote listings for 'Bangalore, India'.",
+      "Small sample size (1 < 10 threshold): hiring outlook is directional only.",
+      "No structured salary information available in retrieved postings.",
+      "1 postings lacked a valid posting date."
+    ]
+  }
+}

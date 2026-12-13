@@ -176,6 +176,7 @@ def test_e2e_a_clear_request_plans_searches_and_deduplicates() -> None:
         llm=llm,
         checkpointer=MemorySaver(),
         providers={"youth4work": _MockY4W(), "arbeitnow": _MockArbeitnow()},
+        require_plan_approval=False,
     )
     result = graph.invoke(
         create_initial_state("Find Python Developer jobs in Pune, India."),
@@ -223,6 +224,7 @@ def test_e2e_b_ambiguous_request_clarifies_and_completes_search() -> None:
         llm=llm,
         checkpointer=MemorySaver(),
         providers={"arbeitnow": _MockArbeitnow()},
+        require_plan_approval=False,
     )
     config = create_thread_config("e2e-ambiguous")
 
@@ -266,6 +268,7 @@ def test_e2e_c_zero_results_stops_after_two_expansions_and_discloses() -> None:
         llm=llm,
         checkpointer=MemorySaver(),
         providers={"youth4work": _EmptyProvider(), "arbeitnow": _EmptyProvider()},
+        require_plan_approval=False,
     )
     result = graph.invoke(
         create_initial_state("Find Underwater Basket Weaver jobs in Antarctica."),
@@ -324,6 +327,7 @@ def test_e2e_d_provider_failure_retains_results_from_healthy_provider(failing_ex
         llm=llm,
         checkpointer=MemorySaver(),
         providers={"youth4work": _FailingProvider(), "arbeitnow": _HealthyProvider()},
+        require_plan_approval=False,
     )
     result = graph.invoke(
         create_initial_state("Find Remote Python Developer jobs."),
@@ -381,6 +385,7 @@ def test_e2e_e_duplicate_results_across_providers_are_deduplicated() -> None:
         llm=llm,
         checkpointer=MemorySaver(),
         providers={"youth4work": _P1(), "arbeitnow": _P2()},
+        require_plan_approval=False,
     )
     result = graph.invoke(
         create_initial_state("Find Remote Python Developer jobs."),

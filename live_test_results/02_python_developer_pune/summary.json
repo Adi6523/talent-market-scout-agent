@@ -1,0 +1,126 @@
+{
+  "scenario": "02_python_developer_pune",
+  "request": "Find Python Developer jobs in Pune, India.",
+  "thread_id": "67adeca7-6f1f-4ac9-9a7c-a174b4d318b9",
+  "clarification_rounds": [],
+  "clarified_role": "Python Developer",
+  "clarified_location": "Pune, India",
+  "providers_selected": [
+    "youth4work"
+  ],
+  "providers_skipped_and_reasons": {
+    "adzuna": "ADZUNA_APP_ID / ADZUNA_APP_KEY not configured in environment.",
+    "jooble": "JOOBLE_API_KEY not configured in environment.",
+    "arbeitnow": "Arbeitnow covers Europe/UK/international remote roles and lacks Indian local coverage.",
+    "jobicy": "Jobicy provides remote-only listings and is reserved for remote searches/fallback."
+  },
+  "providers_actually_called": [
+    "arbeitnow",
+    "jobicy",
+    "youth4work"
+  ],
+  "provider_stats": {
+    "youth4work": {
+      "raw_results": 0,
+      "relevant_results": 0,
+      "unique_results": 0,
+      "retained_results": 0,
+      "failures": 0
+    },
+    "arbeitnow": {
+      "raw_results": 0,
+      "relevant_results": 0,
+      "unique_results": 0,
+      "retained_results": 0,
+      "failures": 0
+    },
+    "jobicy": {
+      "raw_results": 1,
+      "relevant_results": 1,
+      "unique_results": 1,
+      "retained_results": 1,
+      "failures": 0
+    }
+  },
+  "total_raw_postings_fetched": 1,
+  "irrelevant_postings_excluded": 0,
+  "duplicates_removed": 0,
+  "unique_postings_after_deduplication": 1,
+  "truncated_postings_count": 0,
+  "unique_postings_retained": 1,
+  "geographic_breakdown": {
+    "worldwide_remote": 1
+  },
+  "country_distribution": {
+    "Worldwide": 1
+  },
+  "location_distribution": {
+    "Anywhere": 1
+  },
+  "predicted_salary_count": 0,
+  "employer_disclosed_salary_count": 1,
+  "compensation_status": "available",
+  "salary_segment": "remote",
+  "segmented_compensation": {
+    "remote": {
+      "count": 1,
+      "currency": "USD",
+      "salary_period": "annual",
+      "minimum_salary": 80000.0,
+      "maximum_salary": 155000.0,
+      "median_salary": 117500.0,
+      "middle_50_range": [
+        117500.0,
+        117500.0
+      ]
+    }
+  },
+  "description_availability": {
+    "with_description": 1,
+    "missing_description": 0
+  },
+  "top_skills": [
+    {
+      "skill": "APIs",
+      "count": 1,
+      "percentage": 100.0
+    },
+    {
+      "skill": "C++",
+      "count": 1,
+      "percentage": 100.0
+    },
+    {
+      "skill": "Channel Sales",
+      "count": 1,
+      "percentage": 100.0
+    },
+    {
+      "skill": "CRM",
+      "count": 1,
+      "percentage": 100.0
+    },
+    {
+      "skill": "Customer Success",
+      "count": 1,
+      "percentage": 100.0
+    },
+    {
+      "skill": "Forecasting",
+      "count": 1,
+      "percentage": 100.0
+    },
+    {
+      "skill": "Python",
+      "count": 1,
+      "percentage": 100.0
+    },
+    {
+      "skill": "Rust",
+      "count": 1,
+      "percentage": 100.0
+    }
+  ],
+  "final_brief_generated": true,
+  "errors": []
+}

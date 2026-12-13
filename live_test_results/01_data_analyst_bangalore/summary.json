@@ -1,0 +1,62 @@
+{
+  "scenario": "01_data_analyst_bangalore",
+  "request": "Find Data Analyst jobs in Bangalore, India.",
+  "thread_id": "2e60181e-b3da-4ce8-8be5-f212d2ce9fc5",
+  "clarification_rounds": [],
+  "clarified_role": "Data Analyst",
+  "clarified_location": "Bangalore, India",
+  "providers_selected": [
+    "youth4work"
+  ],
+  "providers_skipped_and_reasons": {},
+  "providers_actually_called": [
+    "youth4work"
+  ],
+  "provider_stats": {
+    "youth4work": {
+      "raw_results": 4,
+      "relevant_results": 4,
+      "unique_results": 1,
+      "retained_results": 1,
+      "failures": 0
+    }
+  },
+  "total_raw_postings_fetched": 4,
+  "irrelevant_postings_excluded": 0,
+  "duplicates_removed": 3,
+  "unique_postings_after_deduplication": 1,
+  "truncated_postings_count": 0,
+  "unique_postings_retained": 1,
+  "geographic_breakdown": {
+    "local_city": 1
+  },
+  "country_distribution": {
+    "India": 1
+  },
+  "location_distribution": {
+    "Bangalore, India": 1
+  },
+  "predicted_salary_count": 0,
+  "employer_disclosed_salary_count": 0,
+  "compensation_status": "unavailable",
+  "salary_segment": null,
+  "segmented_compensation": {},
+  "description_availability": {
+    "with_description": 1,
+    "missing_description": 0
+  },
+  "top_skills": [
+    {
+      "skill": "Python",
+      "count": 1,
+      "percentage": 100.0
+    },
+    {
+      "skill": "SQL",
+      "count": 1,
+      "percentage": 100.0
+    }
+  ],
+  "final_brief_generated": true,
+  "errors": []
+}

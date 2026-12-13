@@ -1,0 +1,131 @@
+{
+  "scenario": "05_engineer_texas_clarify",
+  "request": "Find Engineer jobs in Texas.",
+  "thread_id": "3858c856-7f40-4bdf-ba8e-3b0861c22098",
+  "clarification_rounds": [
+    {
+      "round": 1,
+      "thread_id": "3858c856-7f40-4bdf-ba8e-3b0861c22098",
+      "questions": [
+        "What specific engineering discipline or specialization are you looking for (e.g., Software, Mechanical, Civil)?",
+        "Do you have a specific city or metro area in Texas in mind for this role?"
+      ],
+      "answers": {
+        "What specific engineering discipline or specialization are you looking for (e.g., Software, Mechanical, Civil)?": "Software Engineer",
+        "Do you have a specific city or metro area in Texas in mind for this role?": "Austin, TX"
+      }
+    }
+  ],
+  "clarified_role": "Software Engineer",
+  "clarified_location": "Austin, TX",
+  "providers_selected": [],
+  "providers_skipped_and_reasons": {
+    "adzuna": "ADZUNA_APP_ID / ADZUNA_APP_KEY not configured in environment.",
+    "jooble": "JOOBLE_API_KEY not configured in environment.",
+    "youth4work": "Youth4work only covers Indian jobs and does not support US geographic searches.",
+    "arbeitnow": "Arbeitnow primarily covers Europe/UK/international remote roles with limited US local coverage.",
+    "jobicy": "Jobicy provides remote-only listings and is reserved for remote searches/fallback."
+  },
+  "providers_actually_called": [
+    "arbeitnow",
+    "jobicy"
+  ],
+  "provider_stats": {
+    "arbeitnow": {
+      "raw_results": 0,
+      "relevant_results": 0,
+      "unique_results": 0,
+      "retained_results": 0,
+      "failures": 0
+    },
+    "jobicy": {
+      "raw_results": 25,
+      "relevant_results": 25,
+      "unique_results": 25,
+      "retained_results": 25,
+      "failures": 0
+    }
+  },
+  "total_raw_postings_fetched": 25,
+  "irrelevant_postings_excluded": 0,
+  "duplicates_removed": 0,
+  "unique_postings_after_deduplication": 25,
+  "truncated_postings_count": 0,
+  "unique_postings_retained": 25,
+  "geographic_breakdown": {
+    "country_remote": 25
+  },
+  "country_distribution": {
+    "USA": 25
+  },
+  "location_distribution": {
+    "USA": 18,
+    "Canada,  USA": 7
+  },
+  "predicted_salary_count": 0,
+  "employer_disclosed_salary_count": 21,
+  "compensation_status": "available",
+  "salary_segment": "remote",
+  "segmented_compensation": {
+    "remote": {
+      "count": 21,
+      "currency": "USD",
+      "salary_period": "annual",
+      "minimum_salary": 96.0,
+      "maximum_salary": 369000.0,
+      "median_salary": 175000.0,
+      "middle_50_range": [
+        147500.0,
+        248000.0
+      ]
+    }
+  },
+  "description_availability": {
+    "with_description": 25,
+    "missing_description": 0
+  },
+  "top_skills": [
+    {
+      "skill": "Artificial Intelligence",
+      "count": 17,
+      "percentage": 68.0
+    },
+    {
+      "skill": "Machine Learning",
+      "count": 10,
+      "percentage": 40.0
+    },
+    {
+      "skill": "Go",
+      "count": 7,
+      "percentage": 28.0
+    },
+    {
+      "skill": "NLP",
+      "count": 7,
+      "percentage": 28.0
+    },
+    {
+      "skill": "Python",
+      "count": 6,
+      "percentage": 24.0
+    },
+    {
+      "skill": "SQL",
+      "count": 4,
+      "percentage": 16.0
+    },
+    {
+      "skill": "CI/CD",
+      "count": 3,
+      "percentage": 12.0
+    },
+    {
+      "skill": "Kubernetes",
+      "count": 3,
+      "percentage": 12.0
+    }
+  ],
+  "final_brief_generated": true,
+  "errors": []
+}

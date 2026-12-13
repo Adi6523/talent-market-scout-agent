@@ -1,0 +1,98 @@
+{
+  "executive_summary": "The analyzed sample includes 3 unique Machine Learning Engineer postings located in Bangalore, India. Python is the universal skill requirement appearing across all analyzed listings, while compensation data is currently unavailable.",
+  "key_insights": [
+    {
+      "insight": "Python is the most frequently requested skill across all analyzed job postings.",
+      "confidence": "High",
+      "supporting_posting_count": 3,
+      "evidence": "Python appears in 3 out of 3 postings representing 100 percent of the sample.",
+      "metric_source": "skills",
+      "metric_value": 100.0
+    },
+    {
+      "insight": "All observed postings are concentrated within the local city of Bangalore, India.",
+      "confidence": "High",
+      "supporting_posting_count": 3,
+      "evidence": "Geographic breakdown shows 3 unique postings for local_city.",
+      "metric_source": "demand",
+      "metric_value": 3.0
+    },
+    {
+      "insight": "Salary information is not provided in any of the retrieved job postings.",
+      "confidence": "High",
+      "supporting_posting_count": 0,
+      "evidence": "Postings with salary count is 0, resulting in a salary disclosure percentage of 0.0.",
+      "metric_source": "compensation",
+      "metric_value": 0.0
+    }
+  ],
+  "recommendations": {
+    "suggested_job_title": "Machine Learning Engineer",
+    "salary_band": null,
+    "top_skills": [
+      "Python",
+      "Automation",
+      "AWS Developer",
+      "Machine Learning",
+      "Software Engineering"
+    ]
+  },
+  "hiring_outlook": "Competitive",
+  "hiring_outlook_reason": "The sample size is limited to 3 unique postings distributed across multiple employers such as Aveva, Huron Consulting Group, and Quantiphi Analytics Solutions Pvt Ltd, indicating a competitive and distributed hiring environment in Bangalore.",
+  "run_notes": {
+    "original_hiring_request": "Find Machine Learning Engineer jobs in India.",
+    "clarification_questions_asked": [],
+    "clarification_answers": {
+      "Could you specify a particular city or region within India for the search?": "Bangalore, India"
+    },
+    "postings_analysed": 3,
+    "source_posting_counts": {
+      "youth4work": 3
+    },
+    "geographic_breakdown": {
+      "local_city": 3
+    },
+    "location_distribution": {
+      "Bangalore": 3
+    },
+    "provider_coverage": {
+      "youth4work": {
+        "raw_results": 5,
+        "relevant_results": 5,
+        "unique_results": 3,
+        "retained_results": 3,
+        "failures": 0
+      },
+      "arbeitnow": {
+        "raw_results": 0,
+        "relevant_results": 0,
+        "unique_results": 0,
+        "retained_results": 0,
+        "failures": 0
+      },
+      "jobicy": {
+        "raw_results": 0,
+        "relevant_results": 0,
+        "unique_results": 0,
+        "retained_results": 0,
+        "failures": 0
+      }
+    },
+    "assumptions": [
+      "All volume, compensation, and skill metrics are computed deterministically over deduplicated postings.",
+      "Observed posting counts and employer concentration reflect only the retrieved sample, not total market-wide demand.",
+      "Salary disclosure percentages reflect only the retrieved sample, not market-wide salary transparency."
+    ],
+    "relevant_limitations": [
+      "Skipped provider 'arbeitnow': Arbeitnow covers Europe/UK/international remote roles and lacks Indian local coverage.",
+      "Skipped provider 'jobicy': Jobicy provides remote-only listings and is reserved for remote searches/fallback.",
+      "Expanded role search from 'Machine Learning Engineer' to meaningful variants (ML Engineer, AI Engineer) in 'Bangalore, India'.",
+      "Expanded Round 2 to geographically filtered remote listings for 'Bangalore, India'.",
+      "Unconfigured provider 'adzuna': ADZUNA_APP_ID / ADZUNA_APP_KEY not configured in environment.",
+      "Unconfigured provider 'jooble': JOOBLE_API_KEY not configured in environment.",
+      "Small sample size (3 < 5 threshold): hiring outlook is directional only.",
+      "No structured salary information available in retrieved postings.",
+      "3 of 3 unique postings lacked a job description."
+    ]
+  }
+}

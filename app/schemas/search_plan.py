@@ -14,6 +14,10 @@ class SearchPlan(BaseModel):
     original_location: str = Field(
         ..., description="Original clarified location requested by the user."
     )
+    country: Optional[str] = Field(
+        default=None,
+        description="Explicit target country if specified or confirmed by the user.",
+    )
     title_variations: list[str] = Field(
         default_factory=list,
         description="Semantically equivalent job title variations (original title first).",

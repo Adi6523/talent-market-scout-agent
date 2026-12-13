@@ -1,0 +1,713 @@
+[
+  {
+    "scenario": "01_data_analyst_bangalore",
+    "request": "Find Data Analyst jobs in Bangalore, India.",
+    "thread_id": "39ce835f-efae-4d15-a3af-4f1bbe1e91b0",
+    "clarification_rounds": [],
+    "clarified_role": "Data Analyst",
+    "clarified_location": "Bangalore, India",
+    "providers_selected": [
+      "youth4work"
+    ],
+    "providers_skipped_and_reasons": {
+      "adzuna": "ADZUNA_APP_ID / ADZUNA_APP_KEY not configured in environment.",
+      "jooble": "JOOBLE_API_KEY not configured in environment.",
+      "arbeitnow": "Arbeitnow covers Europe/UK/international remote roles and lacks Indian local coverage.",
+      "jobicy": "Jobicy provides remote-only listings and is reserved for remote searches/fallback."
+    },
+    "providers_actually_called": [
+      "arbeitnow",
+      "jobicy",
+      "youth4work"
+    ],
+    "provider_stats": {
+      "youth4work": {
+        "raw_results": 3,
+        "relevant_results": 3,
+        "unique_results": 3,
+        "retained_results": 3,
+        "failures": 0
+      },
+      "arbeitnow": {
+        "raw_results": 0,
+        "relevant_results": 0,
+        "unique_results": 0,
+        "retained_results": 0,
+        "failures": 0
+      },
+      "jobicy": {
+        "raw_results": 1,
+        "relevant_results": 1,
+        "unique_results": 1,
+        "retained_results": 1,
+        "failures": 0
+      }
+    },
+    "total_raw_postings_fetched": 4,
+    "irrelevant_postings_excluded": 0,
+    "duplicates_removed": 0,
+    "unique_postings_after_deduplication": 4,
+    "truncated_postings_count": 0,
+    "unique_postings_retained": 4,
+    "geographic_breakdown": {
+      "local_city": 3,
+      "worldwide_remote": 1
+    },
+    "country_distribution": {
+      "India": 3,
+      "Worldwide": 1
+    },
+    "location_distribution": {
+      "Bangalore": 3,
+      "Anywhere": 1
+    },
+    "predicted_salary_count": 0,
+    "employer_disclosed_salary_count": 1,
+    "compensation_status": "available",
+    "salary_segment": "remote",
+    "segmented_compensation": {
+      "remote": {
+        "count": 1,
+        "currency": "USD",
+        "salary_period": "annual",
+        "minimum_salary": 96000.0,
+        "maximum_salary": 120000.0,
+        "median_salary": 108000.0,
+        "middle_50_range": [
+          108000.0,
+          108000.0
+        ]
+      }
+    },
+    "description_availability": {
+      "with_description": 1,
+      "missing_description": 3
+    },
+    "top_skills": [
+      {
+        "skill": "Data Analysis",
+        "count": 2,
+        "percentage": 50.0
+      },
+      {
+        "skill": "Decision Making",
+        "count": 2,
+        "percentage": 50.0
+      },
+      {
+        "skill": "Optimization",
+        "count": 2,
+        "percentage": 50.0
+      },
+      {
+        "skill": "SQL Server",
+        "count": 2,
+        "percentage": 50.0
+      },
+      {
+        "skill": "ADP Workforce Now",
+        "count": 1,
+        "percentage": 25.0
+      },
+      {
+        "skill": "AI Tools",
+        "count": 1,
+        "percentage": 25.0
+      },
+      {
+        "skill": "Artificial Intelligence",
+        "count": 1,
+        "percentage": 25.0
+      },
+      {
+        "skill": "Automation",
+        "count": 1,
+        "percentage": 25.0
+      }
+    ],
+    "final_brief_generated": true,
+    "errors": []
+  },
+  {
+    "scenario": "02_python_developer_pune",
+    "request": "Find Python Developer jobs in Pune, India.",
+    "thread_id": "67adeca7-6f1f-4ac9-9a7c-a174b4d318b9",
+    "clarification_rounds": [],
+    "clarified_role": "Python Developer",
+    "clarified_location": "Pune, India",
+    "providers_selected": [
+      "youth4work"
+    ],
+    "providers_skipped_and_reasons": {
+      "adzuna": "ADZUNA_APP_ID / ADZUNA_APP_KEY not configured in environment.",
+      "jooble": "JOOBLE_API_KEY not configured in environment.",
+      "arbeitnow": "Arbeitnow covers Europe/UK/international remote roles and lacks Indian local coverage.",
+      "jobicy": "Jobicy provides remote-only listings and is reserved for remote searches/fallback."
+    },
+    "providers_actually_called": [
+      "arbeitnow",
+      "jobicy",
+      "youth4work"
+    ],
+    "provider_stats": {
+      "youth4work": {
+        "raw_results": 0,
+        "relevant_results": 0,
+        "unique_results": 0,
+        "retained_results": 0,
+        "failures": 0
+      },
+      "arbeitnow": {
+        "raw_results": 0,
+        "relevant_results": 0,
+        "unique_results": 0,
+        "retained_results": 0,
+        "failures": 0
+      },
+      "jobicy": {
+        "raw_results": 1,
+        "relevant_results": 1,
+        "unique_results": 1,
+        "retained_results": 1,
+        "failures": 0
+      }
+    },
+    "total_raw_postings_fetched": 1,
+    "irrelevant_postings_excluded": 0,
+    "duplicates_removed": 0,
+    "unique_postings_after_deduplication": 1,
+    "truncated_postings_count": 0,
+    "unique_postings_retained": 1,
+    "geographic_breakdown": {
+      "worldwide_remote": 1
+    },
+    "country_distribution": {
+      "Worldwide": 1
+    },
+    "location_distribution": {
+      "Anywhere": 1
+    },
+    "predicted_salary_count": 0,
+    "employer_disclosed_salary_count": 1,
+    "compensation_status": "available",
+    "salary_segment": "remote",
+    "segmented_compensation": {
+      "remote": {
+        "count": 1,
+        "currency": "USD",
+        "salary_period": "annual",
+        "minimum_salary": 80000.0,
+        "maximum_salary": 155000.0,
+        "median_salary": 117500.0,
+        "middle_50_range": [
+          117500.0,
+          117500.0
+        ]
+      }
+    },
+    "description_availability": {
+      "with_description": 1,
+      "missing_description": 0
+    },
+    "top_skills": [
+      {
+        "skill": "APIs",
+        "count": 1,
+        "percentage": 100.0
+      },
+      {
+        "skill": "C++",
+        "count": 1,
+        "percentage": 100.0
+      },
+      {
+        "skill": "Channel Sales",
+        "count": 1,
+        "percentage": 100.0
+      },
+      {
+        "skill": "CRM",
+        "count": 1,
+        "percentage": 100.0
+      },
+      {
+        "skill": "Customer Success",
+        "count": 1,
+        "percentage": 100.0
+      },
+      {
+        "skill": "Forecasting",
+        "count": 1,
+        "percentage": 100.0
+      },
+      {
+        "skill": "Python",
+        "count": 1,
+        "percentage": 100.0
+      },
+      {
+        "skill": "Rust",
+        "count": 1,
+        "percentage": 100.0
+      }
+    ],
+    "final_brief_generated": true,
+    "errors": []
+  },
+  {
+    "scenario": "03_ml_engineer_india",
+    "request": "Find Machine Learning Engineer jobs in India.",
+    "thread_id": "984f6708-0162-4368-b598-1b3a32dec54b",
+    "clarification_rounds": [
+      {
+        "round": 1,
+        "thread_id": "984f6708-0162-4368-b598-1b3a32dec54b",
+        "questions": [
+          "Could you specify a particular city or region within India for the search?"
+        ],
+        "answers": {
+          "Could you specify a particular city or region within India for the search?": "Bangalore, India"
+        }
+      }
+    ],
+    "clarified_role": "Machine Learning Engineer",
+    "clarified_location": "Bangalore, India",
+    "providers_selected": [
+      "youth4work"
+    ],
+    "providers_skipped_and_reasons": {
+      "adzuna": "ADZUNA_APP_ID / ADZUNA_APP_KEY not configured in environment.",
+      "jooble": "JOOBLE_API_KEY not configured in environment.",
+      "arbeitnow": "Arbeitnow covers Europe/UK/international remote roles and lacks Indian local coverage.",
+      "jobicy": "Jobicy provides remote-only listings and is reserved for remote searches/fallback."
+    },
+    "providers_actually_called": [
+      "arbeitnow",
+      "jobicy",
+      "youth4work"
+    ],
+    "provider_stats": {
+      "youth4work": {
+        "raw_results": 5,
+        "relevant_results": 5,
+        "unique_results": 3,
+        "retained_results": 3,
+        "failures": 0
+      },
+      "arbeitnow": {
+        "raw_results": 0,
+        "relevant_results": 0,
+        "unique_results": 0,
+        "retained_results": 0,
+        "failures": 0
+      },
+      "jobicy": {
+        "raw_results": 0,
+        "relevant_results": 0,
+        "unique_results": 0,
+        "retained_results": 0,
+        "failures": 0
+      }
+    },
+    "total_raw_postings_fetched": 5,
+    "irrelevant_postings_excluded": 0,
+    "duplicates_removed": 2,
+    "unique_postings_after_deduplication": 3,
+    "truncated_postings_count": 0,
+    "unique_postings_retained": 3,
+    "geographic_breakdown": {
+      "local_city": 3
+    },
+    "country_distribution": {
+      "India": 3
+    },
+    "location_distribution": {
+      "Bangalore": 3
+    },
+    "predicted_salary_count": 0,
+    "employer_disclosed_salary_count": 0,
+    "compensation_status": "unavailable",
+    "salary_segment": null,
+    "segmented_compensation": {},
+    "description_availability": {
+      "with_description": 0,
+      "missing_description": 3
+    },
+    "top_skills": [
+      {
+        "skill": "Python",
+        "count": 3,
+        "percentage": 100.0
+      },
+      {
+        "skill": "Automation",
+        "count": 2,
+        "percentage": 66.67
+      },
+      {
+        "skill": "AWS Developer",
+        "count": 2,
+        "percentage": 66.67
+      },
+      {
+        "skill": "Machine Learning",
+        "count": 2,
+        "percentage": 66.67
+      },
+      {
+        "skill": "Software Engineering",
+        "count": 2,
+        "percentage": 66.67
+      },
+      {
+        "skill": "Data Management",
+        "count": 1,
+        "percentage": 33.33
+      },
+      {
+        "skill": "Deployment",
+        "count": 1,
+        "percentage": 33.33
+      },
+      {
+        "skill": "Evaluation",
+        "count": 1,
+        "percentage": 33.33
+      }
+    ],
+    "final_brief_generated": true,
+    "errors": []
+  },
+  {
+    "scenario": "04_remote_software_engineer_worldwide",
+    "request": "Find Remote Software Engineer jobs worldwide.",
+    "thread_id": "61ec5f48-0735-4f6d-aed4-b6a7277722d3",
+    "clarification_rounds": [
+      {
+        "round": 1,
+        "thread_id": "61ec5f48-0735-4f6d-aed4-b6a7277722d3",
+        "questions": [
+          "Could you please specify a target country, region, or city for the search instead of worldwide?",
+          "What specific technology stack or engineering discipline (e.g., Frontend, Backend, DevOps) are you looking for?"
+        ],
+        "answers": {
+          "Could you please specify a target country, region, or city for the search instead of worldwide?": "Worldwide",
+          "What specific technology stack or engineering discipline (e.g., Frontend, Backend, DevOps) are you looking for?": "Backend Software Engineer"
+        }
+      },
+      {
+        "round": 2,
+        "thread_id": "61ec5f48-0735-4f6d-aed4-b6a7277722d3",
+        "questions": [
+          "Could you please specify a target country, region, or time zone for the remote search instead of worldwide?"
+        ],
+        "answers": {
+          "Could you please specify a target country, region, or time zone for the remote search instead of worldwide?": "Worldwide"
+        }
+      },
+      {
+        "round": 3,
+        "thread_id": "61ec5f48-0735-4f6d-aed4-b6a7277722d3",
+        "questions": [
+          "Could you please specify a target country, region, or time zone for the remote search?"
+        ],
+        "answers": {
+          "Could you please specify a target country, region, or time zone for the remote search?": "Worldwide"
+        }
+      }
+    ],
+    "clarified_role": "Backend Software Engineer",
+    "clarified_location": "Worldwide",
+    "providers_selected": [
+      "jobicy",
+      "arbeitnow",
+      "youth4work"
+    ],
+    "providers_skipped_and_reasons": {
+      "adzuna": "ADZUNA_APP_ID / ADZUNA_APP_KEY not configured in environment.",
+      "jooble": "JOOBLE_API_KEY not configured in environment."
+    },
+    "providers_actually_called": [
+      "arbeitnow",
+      "jobicy",
+      "youth4work"
+    ],
+    "provider_stats": {
+      "jobicy": {
+        "raw_results": 50,
+        "relevant_results": 50,
+        "unique_results": 50,
+        "retained_results": 50,
+        "failures": 0
+      },
+      "arbeitnow": {
+        "raw_results": 3,
+        "relevant_results": 3,
+        "unique_results": 3,
+        "retained_results": 0,
+        "failures": 0
+      },
+      "youth4work": {
+        "raw_results": 0,
+        "relevant_results": 0,
+        "unique_results": 0,
+        "retained_results": 0,
+        "failures": 0
+      }
+    },
+    "total_raw_postings_fetched": 53,
+    "irrelevant_postings_excluded": 0,
+    "duplicates_removed": 0,
+    "unique_postings_after_deduplication": 53,
+    "truncated_postings_count": 3,
+    "unique_postings_retained": 50,
+    "geographic_breakdown": {
+      "other_country": 50
+    },
+    "country_distribution": {
+      "USA": 24,
+      "Argentina": 6,
+      "UK": 4,
+      "Mexico": 3,
+      "Europe": 2,
+      "Poland": 2,
+      "Australia": 1,
+      "Canada": 1,
+      "EMEA": 1,
+      "Germany": 1,
+      "Ireland": 1,
+      "LATAM": 1,
+      "Portugal": 1,
+      "Singapore": 1,
+      "Spain": 1
+    },
+    "location_distribution": {
+      "USA": 15,
+      "Argentina": 6,
+      "LATAM,  Canada,  USA": 3,
+      "Mexico": 3,
+      "Europe,  USA": 2,
+      "Poland": 2,
+      "Argentina,  Europe,  USA": 1,
+      "Australia": 1,
+      "Austria,  Croatia,  Germany,  Hungary,  Italy,  Portugal,  Spain,  UK": 1,
+      "Bulgaria,  Germany,  Ireland,  Netherlands,  Poland,  Portugal,  Spain,  UK,  USA": 1,
+      "Canada": 1,
+      "Canada,  USA": 1,
+      "Denmark,  Netherlands,  Portugal,  Spain,  UK": 1,
+      "EMEA": 1,
+      "EMEA,  Europe": 1,
+      "Europe": 1,
+      "France,  Germany,  Netherlands,  Spain,  UK": 1,
+      "Germany": 1,
+      "Ireland": 1,
+      "Ireland,  Japan,  Poland,  UK,  USA": 1,
+      "Italy,  Spain": 1,
+      "Japan,  Singapore": 1,
+      "LATAM": 1,
+      "Portugal": 1,
+      "UK": 1
+    },
+    "predicted_salary_count": 0,
+    "employer_disclosed_salary_count": 20,
+    "compensation_status": "available",
+    "salary_segment": "local",
+    "segmented_compensation": {
+      "local": {
+        "count": 15,
+        "currency": "USD",
+        "salary_period": "annual",
+        "minimum_salary": 100000.0,
+        "maximum_salary": 350000.0,
+        "median_salary": 225000.0,
+        "middle_50_range": [
+          190300.0,
+          236000.0
+        ]
+      }
+    },
+    "description_availability": {
+      "with_description": 50,
+      "missing_description": 0
+    },
+    "top_skills": [
+      {
+        "skill": "Artificial Intelligence",
+        "count": 41,
+        "percentage": 82.0
+      },
+      {
+        "skill": "AWS",
+        "count": 30,
+        "percentage": 60.0
+      },
+      {
+        "skill": "Python",
+        "count": 28,
+        "percentage": 56.0
+      },
+      {
+        "skill": "Go",
+        "count": 26,
+        "percentage": 52.0
+      },
+      {
+        "skill": "PostgreSQL",
+        "count": 23,
+        "percentage": 46.0
+      },
+      {
+        "skill": "React",
+        "count": 23,
+        "percentage": 46.0
+      },
+      {
+        "skill": "Kubernetes",
+        "count": 21,
+        "percentage": 42.0
+      },
+      {
+        "skill": "TypeScript",
+        "count": 21,
+        "percentage": 42.0
+      }
+    ],
+    "final_brief_generated": true,
+    "errors": [
+      "Gemini skill extraction fallback triggered: Error calling model 'gemini-2.5-flash' (RESOURCE_EXHAUSTED): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 22.33384109s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'model': 'gemini-3.5-flash-lite', 'location': 'global'}, 'quotaValue': '15'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '22s'}]}}",
+      "Gemini skill extraction fallback triggered: Error calling model 'gemini-2.5-flash' (RESOURCE_EXHAUSTED): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 20.296180714s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.5-flash-lite'}, 'quotaValue': '15'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '20s'}]}}",
+      "generate_market_brief used deterministic fallback after Gemini quota/rate-limit error: Error calling model 'gemini-2.5-flash' (RESOURCE_EXHAUSTED): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\\nPlease retry in 17.532530071s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.5-flash-lite'}, 'quotaValue': '15'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '17s'}]}}"
+    ]
+  },
+  {
+    "scenario": "05_engineer_texas_clarify",
+    "request": "Find Engineer jobs in Texas.",
+    "thread_id": "3858c856-7f40-4bdf-ba8e-3b0861c22098",
+    "clarification_rounds": [
+      {
+        "round": 1,
+        "thread_id": "3858c856-7f40-4bdf-ba8e-3b0861c22098",
+        "questions": [
+          "What specific engineering discipline or specialization are you looking for (e.g., Software, Mechanical, Civil)?",
+          "Do you have a specific city or metro area in Texas in mind for this role?"
+        ],
+        "answers": {
+          "What specific engineering discipline or specialization are you looking for (e.g., Software, Mechanical, Civil)?": "Software Engineer",
+          "Do you have a specific city or metro area in Texas in mind for this role?": "Austin, TX"
+        }
+      }
+    ],
+    "clarified_role": "Software Engineer",
+    "clarified_location": "Austin, TX",
+    "providers_selected": [],
+    "providers_skipped_and_reasons": {
+      "adzuna": "ADZUNA_APP_ID / ADZUNA_APP_KEY not configured in environment.",
+      "jooble": "JOOBLE_API_KEY not configured in environment.",
+      "youth4work": "Youth4work only covers Indian jobs and does not support US geographic searches.",
+      "arbeitnow": "Arbeitnow primarily covers Europe/UK/international remote roles with limited US local coverage.",
+      "jobicy": "Jobicy provides remote-only listings and is reserved for remote searches/fallback."
+    },
+    "providers_actually_called": [
+      "arbeitnow",
+      "jobicy"
+    ],
+    "provider_stats": {
+      "arbeitnow": {
+        "raw_results": 0,
+        "relevant_results": 0,
+        "unique_results": 0,
+        "retained_results": 0,
+        "failures": 0
+      },
+      "jobicy": {
+        "raw_results": 25,
+        "relevant_results": 25,
+        "unique_results": 25,
+        "retained_results": 25,
+        "failures": 0
+      }
+    },
+    "total_raw_postings_fetched": 25,
+    "irrelevant_postings_excluded": 0,
+    "duplicates_removed": 0,
+    "unique_postings_after_deduplication": 25,
+    "truncated_postings_count": 0,
+    "unique_postings_retained": 25,
+    "geographic_breakdown": {
+      "country_remote": 25
+    },
+    "country_distribution": {
+      "USA": 25
+    },
+    "location_distribution": {
+      "USA": 18,
+      "Canada,  USA": 7
+    },
+    "predicted_salary_count": 0,
+    "employer_disclosed_salary_count": 21,
+    "compensation_status": "available",
+    "salary_segment": "remote",
+    "segmented_compensation": {
+      "remote": {
+        "count": 21,
+        "currency": "USD",
+        "salary_period": "annual",
+        "minimum_salary": 96.0,
+        "maximum_salary": 369000.0,
+        "median_salary": 175000.0,
+        "middle_50_range": [
+          147500.0,
+          248000.0
+        ]
+      }
+    },
+    "description_availability": {
+      "with_description": 25,
+      "missing_description": 0
+    },
+    "top_skills": [
+      {
+        "skill": "Artificial Intelligence",
+        "count": 17,
+        "percentage": 68.0
+      },
+      {
+        "skill": "Machine Learning",
+        "count": 10,
+        "percentage": 40.0
+      },
+      {
+        "skill": "Go",
+        "count": 7,
+        "percentage": 28.0
+      },
+      {
+        "skill": "NLP",
+        "count": 7,
+        "percentage": 28.0
+      },
+      {
+        "skill": "Python",
+        "count": 6,
+        "percentage": 24.0
+      },
+      {
+        "skill": "SQL",
+        "count": 4,
+        "percentage": 16.0
+      },
+      {
+        "skill": "CI/CD",
+        "count": 3,
+        "percentage": 12.0
+      },
+      {
+        "skill": "Kubernetes",
+        "count": 3,
+        "percentage": 12.0
+      }
+    ],
+    "final_brief_generated": true,
+    "errors": []
+  }
+]

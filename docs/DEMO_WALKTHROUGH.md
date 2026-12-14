@@ -15,6 +15,6 @@
 
 ### Backup Demo Approach (If Gemini Free-Tier Quota Is Exhausted)
 If live Gemini calls return `429 RESOURCE_EXHAUSTED` during the demo:
-1. **Show the Live Graceful Fallback**: Submit a request on the live Render URL to demonstrate that `search_planning_node` and `generate_market_brief()` do not crash—they produce a deterministic `SearchPlan`, require human approval, execute real public job-provider APIs, and render a validated `deterministic_fallback` Market Brief.
+1. **Show Multi-Provider Failover & Live Graceful Fallback**: Explain `LLMProviderManager` (`Gemini -> OpenRouter -> OpenAI -> Deterministic Fallback`) and submit a request on the live Render URL to demonstrate that when Gemini returns `429` (and no paid backup keys are set), `search_planning_node` and `generate_market_brief()` degrade cleanly to a deterministic `SearchPlan`, require human approval, execute real public job-provider APIs, and render a validated `deterministic_fallback` Market Brief.
 2. **Show Saved Official Samples**: Walk through [samples/01_data_analyst_bangalore/market_brief.md](../samples/01_data_analyst_bangalore/market_brief.md) and [samples/02_engineer_texas/market_brief.md](../samples/02_engineer_texas/market_brief.md) alongside `clarification_transcript.md` to show full Gemini-assisted output.
-3. **Run Local Test Suite**: Execute `.\.venv\Scripts\python.exe -m pytest -v -m "not integration"` (`163 passed, 5 deselected`) to demonstrate full workflow verification.
+3. **Run Mocked Failover & Unit Suite**: Execute `.\.venv\Scripts\python.exe -m pytest -v tests/test_llm_provider_manager.py` (and `pytest -v -m "not integration"`) without spending API credits to demonstrate verified `Gemini -> OpenRouter -> OpenAI -> Deterministic Fallback` failover.

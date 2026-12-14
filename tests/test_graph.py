@@ -800,3 +800,31 @@ def test_quota_aware_gemini_skips_retry_on_429_and_retries_transient_503(
     assert res.content == "ok"
     assert calls["count"] == 2  # Retried once on transient 503
 
+
+def test_intake_and_clarity_sanitize_429_and_avoid_loop_when_fields_exist() -> None:
+    """intake_node and assess_clarity_node sanitize 429s and proceed when role+location are known."""
+    from app.graph.nodes import assess_clarity_node, intake_node
+
+    class _QuotaFailLLM(FakeStructuredChatModel):
+        def with_structured_output(self, schema: Any, **kwargs: Any):
+            class _Fail:
+                def invoke(self, _messages: Any) -> Any:
+                    raise RuntimeError("429 RESOURCE_EXHAUSTED quotaValue=500 key=AIzaSecret999")
+            return _Fail()
+
+    llm = _QuotaFailLLM(responses={})
+    state = create_initial_state("Find Data Analyst jobs in Bangalore, India.")
+    in_out = intake_node(state, llm=llm)
+    assert any("rate_limit_429" in e for e in in_out["errors"])
+    assert all("AIzaSecret999" not in e and "quotaValue" not in e for e in in_out["errors"])
+
+    # When role and location are already present, 429 fallback proceeds instead of looping
+    state["role"] = "Data Analyst"
+    state["location"] = "Bangalore, India"
+    state["errors"] = []
+    cl_out = assess_clarity_node(state, llm=llm)
+    assert cl_out["is_clear"] is True
+    assert cl_out["clarifying_questions"] == []
+    assert any("rate_limit_429" in e for e in cl_out["errors"])
+
+

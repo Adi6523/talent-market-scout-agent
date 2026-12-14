@@ -34,7 +34,7 @@ from app.graph.routing import (
     route_search_plan_approval,
 )
 from app.graph.state import AgentState
-from app.llm.gemini import get_gemini_llm
+from app.llm.provider_manager import get_llm_with_failover
 from app.services.jobs_provider import JobsProvider
 from app.services.orchestrator import build_configured_providers
 from app.tools.jobs_tools import create_search_jobs_tool
@@ -61,7 +61,7 @@ def _tool_agent_node(
     tools: Sequence[BaseTool] = (),
 ) -> dict[str, Any]:
     """Invoke the tool-bound LLM on state['messages'] and append its response."""
-    model = llm if llm is not None else get_gemini_llm()
+    model = llm if llm is not None else get_llm_with_failover()
     bound_llm = model.bind_tools(list(tools))
 
     messages = list(state.get("messages") or [])

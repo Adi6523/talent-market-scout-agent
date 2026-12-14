@@ -16,7 +16,7 @@ flowchart LR
     FE -->|Same-Origin REST /api/*| API[FastAPI Backend]
     API <-->|Checkpoints & Runs| SQL[(SQLite + SqliteSaver)]
     API --> GRAPH[LangGraph StateGraph]
-    GRAPH <-->|Structured Output & Tool Calling| GEM[QuotaAwareChatGoogleGenerativeAI]
+    GRAPH <-->|Structured Output & Tool Calling| GEM["LLMProviderManager (Gemini -> OpenRouter -> OpenAI)"]
     GRAPH --> TOOL[search_jobs @tool + ToolNode]
     TOOL --> ORCH[12-Provider Orchestrator]
     ORCH --> FILT[Eligibility Filter & Deduplication]

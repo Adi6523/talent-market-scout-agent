@@ -14,7 +14,7 @@ from langgraph.types import interrupt
 from pydantic import ValidationError
 
 from app.graph.state import AgentState
-from app.llm.gemini import get_gemini_llm
+from app.llm.provider_manager import get_llm_with_failover
 from app.schemas.analytics import MarketAnalytics
 from app.schemas.hiring_request import ClarityAssessment, HiringRequest
 from app.schemas.search_plan import SearchPlan
@@ -55,8 +55,8 @@ Rules:
 
 
 def _resolve_llm(llm: Optional[BaseChatModel]) -> BaseChatModel:
-    """Return the provided LLM or lazily initialize the configured Gemini model."""
-    return llm if llm is not None else get_gemini_llm()
+    """Return the provided LLM or lazily initialize the multi-provider failover LLM."""
+    return llm if llm is not None else get_llm_with_failover()
 
 
 def intake_node(
@@ -105,7 +105,13 @@ def intake_node(
             "errors": errors,
         }
     except Exception as exc:
-        errors.append(f"intake_node failed: {exc}")
+        category, sanitized = _sanitize_llm_error(exc)
+        if category == "rate_limit_429":
+            errors.append(
+                "intake_node fallback used (rate_limit_429): Gemini API quota or rate limit reached."
+            )
+        else:
+            errors.append(f"intake_node failed ({category}): {sanitized}")
         return {
             "role": None,
             "location": None,
@@ -171,7 +177,24 @@ def assess_clarity_node(
             "errors": errors,
         }
     except Exception as exc:
-        errors.append(f"assess_clarity_node failed: {exc}")
+        category, sanitized = _sanitize_llm_error(exc)
+        if category == "rate_limit_429":
+            errors.append(
+                "assess_clarity_node fallback used (rate_limit_429): Gemini API quota or rate limit reached."
+            )
+        else:
+            errors.append(f"assess_clarity_node failed ({category}): {sanitized}")
+        has_core_fields = bool(
+            str(state.get("role") or "").strip()
+            and str(state.get("location") or "").strip()
+        )
+        if has_core_fields:
+            return {
+                "is_clear": True,
+                "ambiguity_reasons": [],
+                "clarifying_questions": [],
+                "errors": errors,
+            }
         return {
             "is_clear": False,
             "ambiguity_reasons": ["Unable to verify request clarity automatically."],

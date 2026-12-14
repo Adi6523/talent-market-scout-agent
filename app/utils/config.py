@@ -10,6 +10,10 @@ from dotenv import load_dotenv
 
 
 DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+DEFAULT_LLM_PRIMARY_PROVIDER = "gemini"
+DEFAULT_LLM_FALLBACK_PROVIDERS: tuple[str, ...] = ("openrouter", "openai")
+DEFAULT_OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
+DEFAULT_LLM_TIMEOUT_SECONDS = 30.0
 DEFAULT_YOUTH4WORK_BASE_URL = "https://mcp.youth4work.com"
 DEFAULT_ARBEITNOW_BASE_URL = "https://www.arbeitnow.com"
 DEFAULT_ADZUNA_BASE_URL = "https://api.adzuna.com/v1/api"
@@ -43,6 +47,14 @@ class Settings:
 
     google_api_key: str
     gemini_model: str = DEFAULT_GEMINI_MODEL
+    llm_primary_provider: str = DEFAULT_LLM_PRIMARY_PROVIDER
+    llm_fallback_providers: tuple[str, ...] = DEFAULT_LLM_FALLBACK_PROVIDERS
+    openrouter_api_key: str = ""
+    openrouter_model: str = ""
+    openrouter_base_url: str = DEFAULT_OPENROUTER_BASE_URL
+    openai_api_key: str = ""
+    openai_model: str = ""
+    llm_timeout_seconds: float = DEFAULT_LLM_TIMEOUT_SECONDS
     youth4work_base_url: str = DEFAULT_YOUTH4WORK_BASE_URL
     arbeitnow_base_url: str = DEFAULT_ARBEITNOW_BASE_URL
     adzuna_app_id: str = ""
@@ -81,6 +93,32 @@ def load_settings(*, require_api_key: bool = True) -> Settings:
 
     api_key = _clean_secret_env("GOOGLE_API_KEY")
     model_name = os.getenv("GEMINI_MODEL", DEFAULT_GEMINI_MODEL).strip() or DEFAULT_GEMINI_MODEL
+    llm_primary = (
+        os.getenv("LLM_PRIMARY_PROVIDER", DEFAULT_LLM_PRIMARY_PROVIDER).strip().lower()
+        or DEFAULT_LLM_PRIMARY_PROVIDER
+    )
+    fallback_raw = os.getenv("LLM_FALLBACK_PROVIDERS", "").strip()
+    if fallback_raw:
+        llm_fallbacks = tuple(
+            p.strip().lower() for p in fallback_raw.split(",") if p.strip()
+        )
+    elif "LLM_FALLBACK_PROVIDERS" in os.environ:
+        llm_fallbacks = ()
+    else:
+        llm_fallbacks = DEFAULT_LLM_FALLBACK_PROVIDERS
+    openrouter_api_key = _clean_secret_env("OPENROUTER_API_KEY")
+    openrouter_model = os.getenv("OPENROUTER_MODEL", "").strip()
+    openrouter_base_url = (
+        os.getenv("OPENROUTER_BASE_URL", DEFAULT_OPENROUTER_BASE_URL).strip()
+        or DEFAULT_OPENROUTER_BASE_URL
+    )
+    openai_api_key = _clean_secret_env("OPENAI_API_KEY")
+    openai_model = os.getenv("OPENAI_MODEL", "").strip()
+    llm_timeout_raw = os.getenv("LLM_TIMEOUT_SECONDS", "").strip()
+    try:
+        llm_timeout = float(llm_timeout_raw) if llm_timeout_raw else DEFAULT_LLM_TIMEOUT_SECONDS
+    except ValueError:
+        llm_timeout = DEFAULT_LLM_TIMEOUT_SECONDS
     youth4work_url = (
         os.getenv("YOUTH4WORK_BASE_URL", DEFAULT_YOUTH4WORK_BASE_URL).strip()
         or DEFAULT_YOUTH4WORK_BASE_URL
@@ -162,6 +200,14 @@ def load_settings(*, require_api_key: bool = True) -> Settings:
     return Settings(
         google_api_key=api_key,
         gemini_model=model_name,
+        llm_primary_provider=llm_primary,
+        llm_fallback_providers=llm_fallbacks,
+        openrouter_api_key=openrouter_api_key,
+        openrouter_model=openrouter_model,
+        openrouter_base_url=openrouter_base_url,
+        openai_api_key=openai_api_key,
+        openai_model=openai_model,
+        llm_timeout_seconds=llm_timeout,
         youth4work_base_url=youth4work_url,
         arbeitnow_base_url=arbeitnow_url,
         adzuna_app_id=adzuna_app_id,

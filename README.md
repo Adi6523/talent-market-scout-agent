@@ -194,8 +194,22 @@ graph.invoke(Command(resume={"action": "approve"}), config=config)
 - **Quota-Aware Retries**: `QuotaAwareChatGoogleGenerativeAI._generate()` intercepts `429 RESOURCE_EXHAUSTED` / daily quota errors and fails fast without retrying, while retrying transient `5xx`/timeout errors once (`transient_retries=1`).
 - **Structured Output & Tool Binding**: Uses `with_structured_output()` for `HiringRequest`, `ClarityAssessment`, `SearchPlan`, `BatchSkillsExtraction`, and `GeminiBriefDraft`, and `bind_tools([search_jobs])` in `search_agent_node`.
 - **Deterministic vs. LLM Division**:
-  - **Delegated to Gemini**: Natural-language field extraction, clarity judgment, search-plan phrasing, tool-call emission, semantic skill extraction from descriptions, and narrative summary/insight drafting.
-  - **Enforced Deterministically in Python**: Role relevance, seniority compatibility, geographic/remote eligibility, work-mode compatibility, deduplication, demand/salary/skill math, `GeminiBriefDraft` numerical validation (`validate_brief_against_analytics`), and full deterministic fallbacks when Gemini is unavailable.
+  - **Delegated to LLM**: Natural-language field extraction, clarity judgment, search-plan phrasing, tool-call emission, semantic skill extraction from descriptions, and narrative summary/insight drafting.
+  - **Enforced Deterministically in Python**: Role relevance, seniority compatibility, geographic/remote eligibility, work-mode compatibility, deduplication, demand/salary/skill math, `GeminiBriefDraft` numerical validation (`validate_brief_against_analytics`), and full deterministic fallbacks when all LLM providers are unavailable.
+
+---
+
+## Multi-Provider LLM Architecture
+
+To remain resilient against single-provider quota limits (`429 RESOURCE_EXHAUSTED`) or transient outages, [app/llm/provider_manager.py](app/llm/provider_manager.py) (`LLMProviderManager` and `FailoverChatModel`) implements ordered multi-provider failover across every LangGraph node:
+
+1. **Primary Provider (`gemini`)**: `QuotaAwareChatGoogleGenerativeAI` (`GEMINI_MODEL=gemini-2.5-flash`).
+2. **Backup Provider (`openrouter`)**: Optional `ChatOpenAI` pointed at `OPENROUTER_BASE_URL` (`https://openrouter.ai/api/v1`) when `OPENROUTER_API_KEY` and `OPENROUTER_MODEL` are configured.
+3. **Tertiary Provider (`openai`)**: Optional `ChatOpenAI` when `OPENAI_API_KEY` and `OPENAI_MODEL` are configured.
+4. **Deterministic Python Fallback**: If all configured LLM providers fail (or no LLM keys are set), each graph node falls back deterministically without crashing or inventing market metrics.
+
+- **Automatic Failover & Compatibility**: `FailoverChatModel` overrides `_generate()`, `with_structured_output()`, and `bind_tools()` so structured Pydantic outputs and LangChain tool-calling fail over seamlessly across providers. Each provider is attempted at most once per call (after Gemini's fast-fail on 429), unconfigured providers are skipped without live startup probes, and API keys are redacted from all logs and errors.
+- **Cost Controls**: No backup providers are called when the primary succeeds, no live model health-check requests run at startup, and optional providers can be omitted completely.
 
 ---
 

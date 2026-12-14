@@ -1,0 +1,238 @@
+{
+  "executive_summary": "The analyzed sample indicates a modest volume of 3 unique remote-eligible postings originating from country-remote sources. Compensation data is available with disclosed salaries ranging between 150000.0 USD and 230000.0 USD annually. Top technical skill requirements prominently feature Artificial Intelligence and TypeScript across all reviewed opportunities.",
+  "key_insights": [
+    {
+      "insight": "Sample demand consists entirely of country-remote postings with 3 unique opportunities identified.",
+      "confidence": "Medium",
+      "supporting_posting_count": 3,
+      "evidence": "Geographic breakdown shows 3 postings categorized under country_remote.",
+      "metric_source": "demand",
+      "metric_value": 3.0
+    },
+    {
+      "insight": "Salary disclosure is present in a portion of the remote postings, providing an annual range.",
+      "confidence": "High",
+      "supporting_posting_count": 2,
+      "evidence": "Compensation analytics show 2 postings with salary out of 3 total analyzed postings, disclosing a minimum salary of 150000.0 USD and maximum salary of 230000.0 USD.",
+      "metric_source": "compensation",
+      "metric_value": 66.67
+    },
+    {
+      "insight": "Artificial Intelligence and TypeScript are universally required across all analyzed postings in the sample.",
+      "confidence": "High",
+      "supporting_posting_count": 3,
+      "evidence": "Skill analysis indicates Artificial Intelligence and TypeScript both appear in 3 postings with a 100.0 percentage.",
+      "metric_source": "skills",
+      "metric_value": 100.0
+    }
+  ],
+  "recommendations": {
+    "suggested_job_title": "Software Engineer",
+    "salary_band": null,
+    "top_skills": [
+      "Artificial Intelligence",
+      "TypeScript",
+      "React",
+      "API",
+      "AWS",
+      "Backend Development",
+      "Claude",
+      "Cursor",
+      "Excel",
+      "Firmware",
+      "Git",
+      "Go",
+      "GraphQL",
+      "JavaScript",
+      "LangGraph"
+    ]
+  },
+  "hiring_outlook": "Competitive",
+  "outlook_basis": "insufficient_evidence",
+  "hiring_outlook_reason": "The sample size is limited to 3 postings, reflecting specific remote opportunities with clear compensation and specialized skill demands such as Artificial Intelligence and TypeScript.",
+  "run_notes": {
+    "original_hiring_request": "Find Engineer jobs in Texas.",
+    "clarification_questions_asked": [],
+    "clarification_answers": {
+      "What specific engineering discipline or specialization are you looking for (e.g., Software, Mechanical, Civil)?": "Software Engineer",
+      "Is there a specific city or region within Texas where you would like to target the search?": "Austin, TX"
+    },
+    "postings_analysed": 3,
+    "source_posting_counts": {
+      "jobicy": 3
+    },
+    "geographic_breakdown": {
+      "country_remote": 3
+    },
+    "location_distribution": {
+      "USA": 2,
+      "Canada,  Mexico,  USA": 1
+    },
+    "provider_coverage": {
+      "arbeitnow": {
+        "raw_results": 0,
+        "relevant_results": 0,
+        "unique_results": 0,
+        "retained_results": 0,
+        "failures": 0
+      },
+      "jobicy": {
+        "raw_results": 23,
+        "relevant_results": 3,
+        "unique_results": 3,
+        "retained_results": 3,
+        "failures": 0
+      }
+    },
+    "providers_skipped": {
+      "adzuna": "ADZUNA_APP_ID / ADZUNA_APP_KEY not configured in environment.",
+      "jooble": "JOOBLE_API_KEY not configured in environment.",
+      "youth4work": "Youth4work only covers Indian jobs and does not support US geographic searches.",
+      "arbeitnow": "Arbeitnow primarily covers Europe/UK/international remote roles with limited US local coverage.",
+      "jobicy": "Jobicy provides remote-only listings and is reserved for remote searches/fallback."
+    },
+    "rejection_reasons": [
+      {
+        "provider": "jobicy",
+        "title": "Senior Engineering Manager, Consumer / New Verticals",
+        "location": "Anywhere",
+        "reason": "Role mismatch: 'Senior Engineering Manager, Consumer / New Verticals' does not match target role 'Software Engineer'."
+      },
+      {
+        "provider": "jobicy",
+        "title": "Customer Success Engineer",
+        "location": "USA",
+        "reason": "Role mismatch: 'Customer Success Engineer' does not match target role 'Software Engineer'."
+      },
+      {
+        "provider": "jobicy",
+        "title": "Engineering Manager - MLOps & Analytics",
+        "location": "Anywhere",
+        "reason": "Role mismatch: 'Engineering Manager - MLOps & Analytics' does not match target role 'Software Engineer'."
+      },
+      {
+        "provider": "jobicy",
+        "title": "Engineering Manager - App Stores",
+        "location": "EMEA,  LATAM,  Canada,  USA",
+        "reason": "Role mismatch: 'Engineering Manager - App Stores' does not match target role 'Software Engineer'."
+      },
+      {
+        "provider": "jobicy",
+        "title": "Embedded & Desktop Linux Systems Engineer - Optimisation",
+        "location": "EMEA,  LATAM,  Canada,  USA",
+        "reason": "Role mismatch: 'Embedded & Desktop Linux Systems Engineer - Optimisation' does not match target role 'Software Engineer'."
+      },
+      {
+        "provider": "jobicy",
+        "title": "Linux Cryptography and Security Engineer",
+        "location": "Anywhere",
+        "reason": "Role mismatch: 'Linux Cryptography and Security Engineer' does not match target role 'Software Engineer'."
+      },
+      {
+        "provider": "jobicy",
+        "title": "Junior Ubuntu Software Engineer",
+        "location": "EMEA,  LATAM,  Canada,  USA",
+        "reason": "Geographic eligibility mismatch: 'EMEA,  LATAM,  Canada,  USA' does not cover 'Austin, TX'."
+      },
+      {
+        "provider": "jobicy",
+        "title": "Applications Engineering Manager (West Coast)",
+        "location": "USA",
+        "reason": "Role mismatch: 'Applications Engineering Manager (West Coast)' does not match target role 'Software Engineer'."
+      },
+      {
+        "provider": "jobicy",
+        "title": "Senior Applications Engineer (West Coast)",
+        "location": "USA",
+        "reason": "Role mismatch: 'Senior Applications Engineer (West Coast)' does not match target role 'Software Engineer'."
+      },
+      {
+        "provider": "jobicy",
+        "title": "Lead DevOps Engineer",
+        "location": "USA",
+        "reason": "Role mismatch: 'Lead DevOps Engineer' does not match target role 'Software Engineer'."
+      },
+      {
+        "provider": "jobicy",
+        "title": "Director of Platform Engineering [gn] Data Intelligence Platform",
+        "location": "France,  Germany,  Spain,  UK,  USA",
+        "reason": "Role mismatch: 'Director of Platform Engineering [gn] Data Intelligence Platform' does not match target role 'Software Engineer'."
+      },
+      {
+        "provider": "jobicy",
+        "title": "Senior Platform Engineer (Infrastructure)",
+        "location": "USA",
+        "reason": "Role mismatch: 'Senior Platform Engineer (Infrastructure)' does not match target role 'Software Engineer'."
+      },
+      {
+        "provider": "jobicy",
+        "title": "Engineering Manager, AI CICD",
+        "location": "UK,  USA",
+        "reason": "Role mismatch: 'Engineering Manager, AI CICD' does not match target role 'Software Engineer'."
+      },
+      {
+        "provider": "jobicy",
+        "title": "Frontend Engineer React and AWS",
+        "location": "USA",
+        "reason": "Role mismatch: 'Frontend Engineer React and AWS' does not match target role 'Software Engineer'."
+      },
+      {
+        "provider": "jobicy",
+        "title": "Software Engineer - Python - Container Images",
+        "location": "APAC,  EMEA,  LATAM,  Canada,  USA",
+        "reason": "Geographic eligibility mismatch: 'APAC,  EMEA,  LATAM,  Canada,  USA' does not cover 'Austin, TX'."
+      },
+      {
+        "provider": "jobicy",
+        "title": "Open Source Networking Software Engineer - ToR Switch / SmartNIC / DPU",
+        "location": "APAC,  LATAM,  Canada,  China,  USA",
+        "reason": "Geographic eligibility mismatch: 'APAC,  LATAM,  Canada,  China,  USA' does not cover 'Austin, TX'."
+      },
+      {
+        "provider": "jobicy",
+        "title": "Senior Customer Success Engineer",
+        "location": "USA",
+        "reason": "Role mismatch: 'Senior Customer Success Engineer' does not match target role 'Software Engineer'."
+      },
+      {
+        "provider": "jobicy",
+        "title": "Principal Engineer, Stack",
+        "location": "USA",
+        "reason": "Role mismatch: 'Principal Engineer, Stack' does not match target role 'Software Engineer'."
+      },
+      {
+        "provider": "jobicy",
+        "title": "Principal Machine Learning Engineer",
+        "location": "USA",
+        "reason": "Role mismatch: 'Principal Machine Learning Engineer' does not match target role 'Software Engineer'."
+      },
+      {
+        "provider": "jobicy",
+        "title": "Director, Engineering",
+        "location": "USA",
+        "reason": "Role mismatch: 'Director, Engineering' does not match target role 'Software Engineer'."
+      }
+    ],
+    "search_outcome_breakdown": {
+      "total_raw_postings_fetched": 23,
+      "irrelevant_postings_excluded": 20,
+      "duplicates_removed": 0,
+      "postings_retained_for_analysis": 3
+    },
+    "assumptions": [
+      "All volume, compensation, and skill metrics are computed deterministically over deduplicated postings.",
+      "Observed posting counts and employer concentration reflect only the retrieved sample, not total market-wide demand.",
+      "Salary disclosure percentages reflect only the retrieved sample, not market-wide salary transparency.",
+      "Compensation statistics reflect annual USD postings only."
+    ],
+    "relevant_limitations": [
+      "Skipped provider 'youth4work': Youth4work only covers Indian jobs and does not support US geographic searches.",
+      "Skipped provider 'arbeitnow': Arbeitnow primarily covers Europe/UK/international remote roles with limited US local coverage.",
+      "Skipped provider 'jobicy': Jobicy provides remote-only listings and is reserved for remote searches/fallback.",
+      "Expanded Round 2 to geographically filtered remote listings for 'Austin, TX'.",
+      "Unconfigured provider 'adzuna': ADZUNA_APP_ID / ADZUNA_APP_KEY not configured in environment.",
+      "Unconfigured provider 'jooble': JOOBLE_API_KEY not configured in environment.",
+      "Small sample size (3 < 10 threshold): hiring outlook is directional only."
+    ]
+  }
+}

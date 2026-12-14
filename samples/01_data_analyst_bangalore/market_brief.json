@@ -1,0 +1,128 @@
+{
+  "executive_summary": "Observed sample demand comprises a total of 2 unique postings exclusively from Target Corporation in Bangalore, India. Compensation data is currently unavailable with 0 postings disclosing salary information. Top skills required across the sample include Decision Making and SQL Server, each appearing in 2 postings.",
+  "key_insights": [
+    {
+      "insight": "Target Corporation dominates the observed sample demand in Bangalore, India.",
+      "confidence": "High",
+      "supporting_posting_count": 2,
+      "evidence": "Target Corporation accounts for 2 unique postings out of 2 total analyzed postings.",
+      "metric_source": "demand",
+      "metric_value": 2.0
+    },
+    {
+      "insight": "Compensation details are completely unavailable in the retrieved sample.",
+      "confidence": "High",
+      "supporting_posting_count": 2,
+      "evidence": "0 postings contain salary information resulting in a salary disclosure percentage of 0.0.",
+      "metric_source": "compensation",
+      "metric_value": 0.0
+    },
+    {
+      "insight": "Decision Making and SQL Server are the most frequently required skills in the sample.",
+      "confidence": "High",
+      "supporting_posting_count": 2,
+      "evidence": "Both Decision Making and SQL Server appear in 2 postings, representing 100.0 percent of postings with skills.",
+      "metric_source": "skills",
+      "metric_value": 100.0
+    }
+  ],
+  "recommendations": {
+    "suggested_job_title": "Data Analyst",
+    "salary_band": null,
+    "top_skills": [
+      "Decision Making",
+      "SQL Server",
+      "Automation",
+      "Data Analysis",
+      "Data Science",
+      "Econometrics",
+      "Evaluation",
+      "Governance",
+      "Optimization",
+      "Statistics"
+    ]
+  },
+  "hiring_outlook": "Competitive",
+  "outlook_basis": "insufficient_evidence",
+  "hiring_outlook_reason": "Observed sample size is limited to 2 unique postings driven by a single employer, requiring cautious interpretation of broader market conditions.",
+  "run_notes": {
+    "original_hiring_request": "Find Data Analyst jobs in Bangalore, India.",
+    "clarification_questions_asked": [],
+    "clarification_answers": {},
+    "postings_analysed": 2,
+    "source_posting_counts": {
+      "youth4work": 2
+    },
+    "geographic_breakdown": {
+      "local_city": 2
+    },
+    "location_distribution": {
+      "Bangalore": 2
+    },
+    "provider_coverage": {
+      "youth4work": {
+        "raw_results": 2,
+        "relevant_results": 2,
+        "unique_results": 2,
+        "retained_results": 2,
+        "failures": 0
+      },
+      "arbeitnow": {
+        "raw_results": 0,
+        "relevant_results": 0,
+        "unique_results": 0,
+        "retained_results": 0,
+        "failures": 0
+      },
+      "jobicy": {
+        "raw_results": 2,
+        "relevant_results": 0,
+        "unique_results": 0,
+        "retained_results": 0,
+        "failures": 0
+      }
+    },
+    "providers_skipped": {
+      "adzuna": "ADZUNA_APP_ID / ADZUNA_APP_KEY not configured in environment.",
+      "jooble": "JOOBLE_API_KEY not configured in environment.",
+      "arbeitnow": "Arbeitnow covers Europe/UK/international remote roles and lacks Indian local coverage.",
+      "jobicy": "Jobicy provides remote-only listings and is reserved for remote searches/fallback."
+    },
+    "rejection_reasons": [
+      {
+        "provider": "jobicy",
+        "title": "FinOps Data Engineer",
+        "location": "Anywhere",
+        "reason": "Role mismatch: 'FinOps Data Engineer' does not match target role 'Data Analyst'."
+      },
+      {
+        "provider": "jobicy",
+        "title": "People Systems & Payroll Analyst",
+        "location": "Anywhere",
+        "reason": "Role mismatch: 'People Systems & Payroll Analyst' does not match target role 'Data Analyst'."
+      }
+    ],
+    "search_outcome_breakdown": {
+      "total_raw_postings_fetched": 4,
+      "irrelevant_postings_excluded": 2,
+      "duplicates_removed": 0,
+      "postings_retained_for_analysis": 2
+    },
+    "assumptions": [
+      "All volume, compensation, and skill metrics are computed deterministically over deduplicated postings.",
+      "Observed posting counts and employer concentration reflect only the retrieved sample, not total market-wide demand.",
+      "Salary disclosure percentages reflect only the retrieved sample, not market-wide salary transparency."
+    ],
+    "relevant_limitations": [
+      "Skipped provider 'arbeitnow': Arbeitnow covers Europe/UK/international remote roles and lacks Indian local coverage.",
+      "Skipped provider 'jobicy': Jobicy provides remote-only listings and is reserved for remote searches/fallback.",
+      "Expanded role search from 'Data Analyst' to meaningful variants (Data Analytics Specialist, Business Data Analyst) in 'Bangalore, India'.",
+      "Expanded Round 2 to geographically filtered remote listings for 'Bangalore, India'.",
+      "Unconfigured provider 'adzuna': ADZUNA_APP_ID / ADZUNA_APP_KEY not configured in environment.",
+      "Unconfigured provider 'jooble': JOOBLE_API_KEY not configured in environment.",
+      "Small sample size (2 < 10 threshold): hiring outlook is directional only.",
+      "No structured salary information available in retrieved postings.",
+      "2 of 2 unique postings lacked a job description."
+    ]
+  }
+}

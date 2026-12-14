@@ -1,361 +1,464 @@
 # Talent Market Scout Agent
 
-An AI-powered hiring request intake, clarification, and multi-provider job search agent built with **Python**, **LangGraph**, **LangChain**, **Pydantic v2**, and **Google Gemini**.
+An AI-powered, human-in-the-loop talent market research assistant that helps recruiters investigate job-market demand, compensation, required skills, and hiring trends using multiple job data providers.
+
+Built for the **Joveo AI Enablement Engineer Fellowship** technical assessment using **LangGraph**, **LangChain**, **Google Gemini**, **Pydantic v2**, **FastAPI**, and **React + TypeScript**.
+
+- **GitHub Repository**: https://github.com/Adi6523/talent-market-scout-agent
+- **Live Render Deployment**: https://talent-market-scout-agent-yktr.onrender.com
+- **Architecture Deep Dive**: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- **Failure Modes & Reliability**: [docs/FAILURE_MODES.md](docs/FAILURE_MODES.md)
+- **Assessment Mapping**: [docs/ASSESSMENT_MAPPING.md](docs/ASSESSMENT_MAPPING.md)
+- **Demo Walkthrough**: [docs/DEMO_WALKTHROUGH.md](docs/DEMO_WALKTHROUGH.md)
+- **Submission Checklist**: [docs/SUBMISSION_CHECKLIST.md](docs/SUBMISSION_CHECKLIST.md)
 
 ---
 
-## Project Overview
+## 1. Problem Statement
 
-Talent Market Scout Agent transforms natural-language hiring requests into structured, validated job searches across live public job boards. When a request is underspecified (such as `"Engineer, Texas"`), the agent pauses execution using LangGraph's human-in-the-loop (`interrupt()` / `Command(resume=...)`) mechanism, collects targeted clarifications while preserving thread state via `MemorySaver`, and only proceeds to search planning and job retrieval once the request is sufficiently clear.
+Recruiters and talent acquisition teams evaluating a hiring market face several recurring challenges:
 
----
-
-## Problem Statement
-
-Hiring managers and recruiters frequently submit brief or ambiguous talent requests (e.g., missing engineering discipline or city-level location). Traditional keyword search pipelines either:
-- Silently guess intent and return irrelevant listings, or
-- Fail with zero results when exact job-title + city queries are too narrow.
-
-This project solves both problems with an explicit, stateful LangGraph workflow combining structured clarity gating, human-in-the-loop resumption, Gemini-assisted search planning, controlled query expansion, and cross-provider deduplication.
+- **Fragmented job-market information**: Active openings are scattered across job boards, remote-first feeds, and company ATS career pages.
+- **Difficulty comparing hiring demand**: Raw search hits often contain duplicates, cross-posted listings, and role/geography mismatches.
+- **Compensation information scattered across sources**: Many postings omit salary, mix currencies or pay periods, or display algorithmic estimates alongside employer-disclosed ranges.
+- **Difficulty identifying commonly requested skills**: Skills appear inconsistently across structured tags and unstructured HTML job descriptions.
+- **Time required to manually investigate a role and location**: Synthesizing volume, employers, compensation bands, and skill priorities manually is slow and error-prone.
 
 ---
 
-## Key Features
+## 2. Proposed Solution
 
-- **Typed LangGraph `StateGraph`**: Explicit `AgentState` (`TypedDict`) with `add_messages` reducer and bounded clarification/expansion counters.
-- **Structured Intake & Clarity Assessment**: Pydantic v2 models (`HiringRequest`, `ClarityAssessment`) enforce schema validity without inventing missing fields.
-- **Human-in-the-Loop (HITL) Clarification**: Pauses via `interrupt()`, resumes via `Command(resume=...)` on the same `thread_id` with `MemorySaver`, and supports multi-turn follow-ups for incomplete answers (capped at `max_clarification_attempts`).
-- **Gemini Search Planning**: Generates a structured `SearchPlan` with semantic title variations, location variations, and geography-aware provider selection.
-- **Controlled 2-Round Query Expansion**: Broadens title keywords in Round 1 and tries alternative/remote locations in Round 2, recording full search history and broadening disclosures.
-- **Multi-Provider Orchestration & Deduplication**: Queries Youth4work and Arbeitnow independently, retains healthy provider results if one fails, and deduplicates by normalized URL (stripping tracking params), provider job ID, and `(title, company, location)`.
-- **Resilient HTTP Layer**: Handles timeouts, HTTP `429` (`Retry-After` + exponential backoff), HTTP `5xx`, empty results, and lightweight TTL page caching for Arbeitnow.
+Talent Market Scout Agent orchestrates a stateful, human-in-the-loop **LangGraph `StateGraph`** workflow that turns a natural-language hiring request into a validated **MarketBrief** (JSON + Markdown + interactive recruiter dashboard):
 
----
-
-## Technology Stack
-
-- **Python** 3.11+ (verified on Python 3.13)
-- **LangGraph** (`StateGraph`, `MemorySaver`, `interrupt`, `Command`, `ToolNode`, `tools_condition`)
-- **LangChain** (`langchain-core`, `@tool`, `BaseChatModel`)
-- **Google Gemini** (`langchain-google-genai`, `gemini-2.5-flash`)
-- **Pydantic v2**
-- **HTTPX**
-- **python-dotenv**
-- **Pytest**
+1. **Structured Intake & Clarity Gate**: Extracts `role`, `location`, `seniority`, `work_mode`, and `currency` using Pydantic v2 schemas and pauses via `interrupt()` if the request is underspecified (e.g., `"Engineer, Texas"`).
+2. **Human-in-the-Loop Search Plan Approval**: Generates a `SearchPlan` and pauses via a second `interrupt()` so the recruiter can **Approve**, **Modify**, or **Reject** keywords, providers, and constraints before any external job API is called.
+3. **Tool-Driven Multi-Provider Search & 2-Round Expansion**: Executes `search_jobs` (`@tool`) via `ToolNode` across configured providers, applies deterministic Python eligibility rules (role, seniority, geography, work mode), deduplicates postings, and runs up to 2 controlled expansion rounds if needed.
+4. **Deterministic Analytics + Validated Brief Generation**: Computes demand, segmented compensation, and normalized skill counts deterministically in Python, optionally extracts semantic skills from descriptions with Gemini, and generates an evidence-validated `MarketBrief` with deterministic fallback when Gemini is unavailable.
 
 ---
 
-## Architecture Overview
+## 3. Key Features
+
+- **Explicit LangGraph `StateGraph`** with typed `AgentState` (`TypedDict`) and `add_messages` reducer.
+- **Two Human-in-the-Loop `interrupt()` Gates**: Clarification for ambiguous requests and Search Plan Approval (Approve / Modify / Reject) prior to provider execution, resumed on the same `thread_id` via `Command(resume=...)`.
+- **SQLite + `MemorySaver` Checkpointing**: `SqliteSaver` (`data/scout_api.db` / `SCOUT_API_DB_PATH`) persists FastAPI sessions across restarts; `MemorySaver` supports CLI and unit tests.
+- **LangChain `@tool` + `bind_tools()` + `ToolNode`**: Exposes `search_jobs` to Gemini with deterministic fallback to approved `pending_search_calls` when Gemini returns `429`/`503`/timeout.
+- **12-Provider Registry with Graceful Isolation**: Supports 6 free public/remote APIs, 3 board-scoped ATS career-board feeds, and 3 optional credentialed APIs.
+- **Deterministic Eligibility Enforcement**: Strictly filters by role family, seniority (`junior`, `mid`, `senior`, `staff_principal`, `lead_manager`, rejecting `unknown_seniority` on strict seniority requests), geographic/remote eligibility, and work mode (`onsite`, `hybrid`, `remote`).
+- **Evidence-Validated Analytics & MarketBrief**: Separates employer-disclosed vs. algorithmically predicted salaries, preserves original currencies without misleading conversions, validates every numeric insight against `MarketAnalytics`, and produces truthful `insufficient_evidence` reports for zero-result searches.
+- **Quota-Aware Gemini Wrapper**: `QuotaAwareChatGoogleGenerativeAI` fails fast on `429 RESOURCE_EXHAUSTED` daily quota while retrying recoverable `5xx`/timeout errors once.
+- **Single-Service React + FastAPI Deployment**: FastAPI serves the React + TypeScript + Tailwind + Recharts SPA (`frontend/dist`) and REST API from one Render web service.
+
+---
+
+## 4. Technology Stack
+
+| Technology | Purpose | Actual Usage in This Repository |
+|---|---|---|
+| **Python 3.11+** | Core runtime | Backend graph, services, API (`3.11.11` in `render.yaml`, verified on `3.13.14` locally) |
+| **LangGraph** | Stateful agent orchestration & HITL | `StateGraph`, `interrupt()`, `Command(resume=...)`, `ToolNode`, `tools_condition`, `MemorySaver`, `SqliteSaver` |
+| **LangChain** | LLM abstractions & tool calling | `@tool`, `BaseChatModel`, `with_structured_output()`, `bind_tools()`, `AIMessage`/`ToolMessage` |
+| **Google Gemini** | Semantic extraction, planning & brief drafting | `langchain-google-genai` (`QuotaAwareChatGoogleGenerativeAI`, default `gemini-2.5-flash`) |
+| **Pydantic v2** | Schema validation & structured outputs | `HiringRequest`, `ClarityAssessment`, `SearchPlan`, `JobPosting`, `MarketAnalytics`, `MarketBrief`, FastAPI schemas |
+| **FastAPI & Uvicorn** | REST API & SPA static serving | `app/api/main.py`, `app/api/routes/health.py`, `app/api/routes/research.py` |
+| **SQLite** | Session & checkpoint persistence | `ResearchStore` + `SqliteSaver` in `app/api/dependencies.py` |
+| **HTTPX** | Provider HTTP client | All 12 provider adapters with timeouts and `Retry-After` handling |
+| **React 19 + TypeScript + Vite** | Recruiter web dashboard | `frontend/src/` SPA with Tailwind CSS, React Router, Lucide icons, and Recharts |
+| **Pytest** | Automated verification | `tests/` (163 unit/API tests + 5 integration tests) |
+
+---
+
+## 5. System Architecture
+
+```mermaid
+flowchart LR
+    U[Recruiter] -->|HTTPS| FE[React + TypeScript SPA]
+    FE -->|Same-Origin REST /api/*| API[FastAPI Backend]
+    API <-->|Checkpoints & Sessions| DB[(SQLite + SqliteSaver)]
+    API --> LG[LangGraph StateGraph]
+    LG <-->|Structured Output & Tool Binding| LLM[Gemini 2.5 Flash]
+    LG --> TOOLS[LangChain search_jobs ToolNode]
+    TOOLS --> REG[12-Provider Registry]
+    REG --> P1[Free Public & Remote APIs]
+    REG --> P2[ATS Board Feeds]
+    REG --> P3[Credentialed APIs]
+    TOOLS --> FILT[Eligibility Filter & Deduplication]
+    FILT --> AN[Deterministic Analytics Engine]
+    AN -->|Pydantic MarketAnalytics| BRIEF[MarketBrief Generator & Validator]
+    BRIEF -->|JSON & Markdown| API
+    API -->|Dashboard + Downloads| FE
+```
+
+---
+
+## 6. LangGraph Workflow
+
+Implemented in `build_scout_graph()` ([app/graph/builder.py](app/graph/builder.py)), [app/graph/nodes.py](app/graph/nodes.py), and [app/graph/routing.py](app/graph/routing.py):
+
+| Node | Responsibility | Input | Output | Next Step |
+|---|---|---|---|---|
+| `intake` (`intake_node`) | Extract structured hiring fields from `original_request` | `original_request` | `role`, `location`, `seniority`, `work_mode`, `currency` | `assess_clarity` |
+| `assess_clarity` (`assess_clarity_node`) | Evaluate if role/location are specific enough | `original_request`, extracted fields | `is_clear`, `ambiguity_reasons`, `clarifying_questions` | `route_clarity` (`clarify` or `plan_search`) |
+| `clarify` (`clarification_node`) | Pause via `interrupt()` and apply user answers | `clarifying_questions`, `clarification_attempts` | `clarification_answers`, updated fields, `clarification_attempts` | `assess_clarity` |
+| `plan_search` (`search_planning_node`) | Generate structured `SearchPlan` (with sanitized fallback) | `role`, `location`, `seniority`, `work_mode` | `search_plan` | `approve_search_plan` |
+| `approve_search_plan` (`search_plan_approval_node`) | Pause via `interrupt()` for Approve / Modify / Reject | `search_plan`, `approval_attempts` | `search_plan_approval_status`, `approved_search_plan` | `route_search_plan_approval` (`execute`, `reapprove`, or `reject` → `END`) |
+| `prepare_search` (`prepare_search_node`) | Select geography-aware providers & build Round 0 calls | `approved_search_plan` | `pending_search_calls`, `search_metrics` | `search_agent` |
+| `search_agent` (`search_agent_node`) | Invoke `bind_tools([search_jobs])` (or fallback tool calls) | `pending_search_calls` | `AIMessage` with `tool_calls` | `tools_condition` (`tools` or `collect_search_results`) |
+| `tools` (`ToolNode`) | Execute `search_jobs` `@tool` against providers | `AIMessage.tool_calls` | `ToolMessage` JSON payloads | `collect_search_results` |
+| `collect_search_results` (`collect_search_results_node`) | Filter relevance/seniority/geo/work-mode & deduplicate | `ToolMessage` outputs, `raw_relevant_postings` | `job_postings`, `search_history`, `search_metrics` | `route_search_expansion` (`expand_search` or `analyze`) |
+| `expand_search` (`expand_search_node`) | Queue Round 1 role variants or Round 2 remote fallback | `expansion_rounds_used`, `search_history` | `pending_search_calls`, `broadening_disclosures` | `search_agent` |
+| `analyze_market` (`analyze_market_node`) | Compute demand, compensation, and skills analytics | `job_postings`, `location`, `currency` | `market_analytics` | `generate_market_brief` |
+| `generate_market_brief` (`generate_market_brief_node`) | Draft, validate, and render JSON + Markdown brief | `market_analytics`, `search_metrics` | `market_brief`, `market_brief_json`, `market_brief_markdown` | `END` |
+
+**Conditional Edges & Termination**:
+- `route_clarity`: Routes `"clarify"` until `is_clear=True` or `clarification_attempts >= max_clarification_attempts` (`3`).
+- `route_search_plan_approval`: Routes `"execute"` on approval, `"reapprove"` on modification/invalid input (capped at `approval_attempts >= 10`), or `"reject"` → `END`.
+- `tools_condition`: Routes `search_agent` to `ToolNode` (`"tools"`) or `collect_search_results`.
+- `route_search_expansion`: Routes `"expand_search"` up to `max_expansion_rounds=2` while `unique_count < target_posting_count` and `not search_exhausted`, then `"analyze"` → `generate_market_brief` → `END`.
+
+---
+
+## 7. State Management
+
+`AgentState` (`TypedDict`) is defined in [app/graph/state.py](app/graph/state.py):
+
+| State Field | Type | Purpose | Updated By |
+|---|---|---|---|
+| `original_request` | `str` | Raw hiring request text | `create_initial_state` |
+| `role`, `location`, `seniority`, `work_mode`, `currency` | `Optional[str]` | Extracted/clarified hiring parameters | `intake_node`, `clarification_node` |
+| `is_clear` | `bool` | Clarity gate decision | `assess_clarity_node` |
+| `ambiguity_reasons`, `clarifying_questions` | `list[str]` | Why clarification is needed & 1–3 questions | `assess_clarity_node` |
+| `clarification_questions_asked` | `list[str]` | Audit log of all questions asked | `clarification_node` |
+| `clarification_answers` | `dict[str, Any]` | Accumulated HITL answers | `clarification_node` |
+| `clarification_completed` | `bool` | Whether clarification occurred | `clarification_node` |
+| `clarification_attempts`, `max_clarification_attempts` | `int` | Loop-guard counters (default max `3`) | `clarification_node` |
+| `search_plan` | `Optional[dict[str, Any]]` | Draft `SearchPlan` JSON | `search_planning_node`, `search_plan_approval_node` |
+| `search_plan_approval_status` | `Optional[str]` | `"pending"`, `"approved"`, `"modified"`, `"rejected"`, `"invalid"` | `search_plan_approval_node` |
+| `approved_search_plan` | `Optional[dict[str, Any]]` | Approved `SearchPlan` used for execution | `search_plan_approval_node` |
+| `approval_feedback`, `approval_attempts` | `Optional[str]`, `int` | Review feedback and loop counter | `search_plan_approval_node` |
+| `pending_search_calls` | `list[dict[str, Any]]` | Queued tool-call specs for current round | `prepare_search_node`, `expand_search_node` |
+| `raw_relevant_postings`, `job_postings` | `list[dict[str, Any]]` | Pre-dedup relevant & final retained postings | `collect_search_results_node` |
+| `search_history`, `expansion_rounds_used`, `search_exhausted` | `list[dict]`, `int`, `bool` | Expansion audit trail and stopping flags | `collect_search_results_node`, `expand_search_node` |
+| `duplicate_count`, `broadening_disclosures`, `search_metrics` | `int`, `list[str]`, `Optional[dict]` | Deduplication, disclosures, provider stats | `prepare_search_node`, `collect_search_results_node`, `expand_search_node` |
+| `market_analytics` | `Optional[dict[str, Any]]` | Serialized `MarketAnalytics` | `analyze_market_node` |
+| `market_brief`, `market_brief_json`, `market_brief_markdown` | `Optional[dict]`, `Optional[str]` | Final validated report and exports | `generate_market_brief_node` |
+| `messages` | `Annotated[list[AnyMessage], add_messages]` | LangChain tool-calling conversation history | `search_agent_node`, `ToolNode` |
+| `errors` | `list[str]` | Sanitized non-fatal fallback/provider errors | Any node |
+
+**Persistence & Resume**: `create_initial_state()` initializes all fields safely. FastAPI runs each research session under a unique `thread_id` persisted in SQLite (`SqliteSaver`), allowing interrupted graphs to pause indefinitely and resume via `graph.invoke(Command(resume=...), config=create_thread_config(thread_id))`.
+
+---
+
+## 8. Human-in-the-Loop
+
+Two explicit HITL gates prevent wasted API calls and silent misinterpretation:
+
+```mermaid
+flowchart TD
+    A[assess_clarity] -->|is_clear = false| B[clarify: interrupt]
+    B -->|Command resume=answers| A
+    A -->|is_clear = true| C[plan_search]
+    C --> D[approve_search_plan: interrupt]
+    D -->|action: modify| D
+    D -->|action: reject| E[END: rejected]
+    D -->|action: approve| F[prepare_search -> search_agent -> ToolNode]
+```
+
+**Clarification Pause & Resume**:
+```python
+user_response = interrupt({
+    "type": "clarification_request",
+    "questions": questions,
+    "ambiguity_reasons": state.get("ambiguity_reasons", []),
+})
+# Resumed via:
+graph.invoke(Command(resume={"Which city in Texas?": "Austin, TX"}), config=config)
+```
+
+**Search Plan Approval Pause & Resume**:
+```python
+decision = interrupt({
+    "type": "search_plan_approval",
+    "plan": review_summary,
+    "instructions": "Respond with approve, modify (with updates), or reject.",
+})
+# Resumed via:
+graph.invoke(Command(resume={"action": "approve"}), config=config)
+```
+
+---
+
+## 9. LLM and Prompting Strategy
+
+- **Model Isolation ([app/llm/gemini.py](app/llm/gemini.py))**: `get_gemini_llm()` instantiates `QuotaAwareChatGoogleGenerativeAI(ChatGoogleGenerativeAI)` with `temperature=0.0` and `max_retries=1`.
+- **Quota-Aware Retries**: `QuotaAwareChatGoogleGenerativeAI._generate()` intercepts `429 RESOURCE_EXHAUSTED` / daily quota errors and fails fast without retrying, while retrying transient `5xx`/timeout errors once (`transient_retries=1`).
+- **Structured Output & Tool Binding**: Uses `with_structured_output()` for `HiringRequest`, `ClarityAssessment`, `SearchPlan`, `BatchSkillsExtraction`, and `GeminiBriefDraft`, and `bind_tools([search_jobs])` in `search_agent_node`.
+- **Deterministic vs. LLM Division**:
+  - **Delegated to Gemini**: Natural-language field extraction, clarity judgment, search-plan phrasing, tool-call emission, semantic skill extraction from descriptions, and narrative summary/insight drafting.
+  - **Enforced Deterministically in Python**: Role relevance, seniority compatibility, geographic/remote eligibility, work-mode compatibility, deduplication, demand/salary/skill math, `GeminiBriefDraft` numerical validation (`validate_brief_against_analytics`), and full deterministic fallbacks when Gemini is unavailable.
+
+---
+
+## 10. Job Data Providers
+
+The 12 providers registered in `build_configured_providers()` ([app/services/orchestrator.py](app/services/orchestrator.py)):
+
+| Provider | Type | Auth Required | Geographic / Scope Focus | Main Limitations |
+|---|---|---|---|---|
+| `youth4work` | Free public REST (`POST`) | No | India local & India work-from-home | India-only; skipped for US/non-India searches |
+| `arbeitnow` | Free public REST (`GET`) | No | Europe/UK & international remote | Limited US/India local coverage |
+| `jobicy` | Free public RSS/JSON (`GET`) | No | Remote-only listings | Reserved for remote searches & Round 2 fallback |
+| `yubhub` | Free public JSON feed (`GET`) | No | US, UK, DE, CA, FR, AU, NZ & remote | Requires attribution link (`https://yubhub.co`); lacks India local |
+| `himalayas` | Free public REST (`GET`) | No | Remote-only listings | Reserved for remote searches & Round 2 fallback |
+| `remotive` | Free public REST (`GET`) | No | Remote-only listings | Reserved for remote searches & Round 2 fallback |
+| `greenhouse` | Public ATS board API (`GET`) | No (board slugs) | Employer-board-scoped (`stripe`, `cloudflare` default) | Only covers configured company boards |
+| `lever` | Public ATS board API (`GET`) | No (company slugs) | Employer-board-scoped (`palantir` default) | Only covers configured company boards |
+| `ashby` | Public ATS board API (`GET`) | No (board names) | Employer-board-scoped (`linear` default) | Only covers configured company boards |
+| `adzuna` | Aggregator REST (`GET`) | Yes (`ADZUNA_APP_ID`, `ADZUNA_APP_KEY`) | Country-scoped (India, US, UK, etc.) | Skipped gracefully if credentials unset |
+| `jooble` | Aggregator REST (`POST`) | Yes (`JOOBLE_API_KEY`) | Country host (`in.jooble.org` default) | Skipped gracefully if key unset |
+| `usajobs` | Government REST (`GET`) | Yes (`USAJOBS_API_KEY`, `USAJOBS_USER_AGENT`) | US federal positions only | Skipped for non-US searches or missing credentials |
+
+---
+
+## 11. Job Processing Pipeline
+
+```mermaid
+flowchart LR
+    FETCH[Provider Fetch] --> NORM[Normalize to JobPosting]
+    NORM --> ROLE[is_role_relevant]
+    ROLE --> SEN[is_seniority_compatible]
+    SEN --> MODE[is_work_mode_compatible]
+    MODE --> GEO[Strict Geographic Eligibility]
+    GEO --> DEDUP[Deduplicate by URL, ID, Signature]
+    DEDUP --> CAP[Retain up to target_posting_count]
+```
+
+- **Eligibility Enforcement (`evaluate_posting_relevance` in [app/services/orchestrator.py](app/services/orchestrator.py))**:
+  - **Role**: Rejects unrelated role families (e.g., HR/Payroll/People Systems for Data Analyst; DevOps/QA/Support for Software Engineer).
+  - **Seniority**: `classify_posting_seniority()` classifies `junior`, `mid`, `senior`, `staff_principal`, `lead_manager`, or `unknown`. Strict `Junior`, `Mid-level`, and `Senior` searches exclude mismatched levels and `unknown_seniority`.
+  - **Work Mode**: Explicit `onsite` rejects `remote`; `hybrid` rejects `remote`-only and `onsite`-only; `remote` rejects `onsite`/`hybrid` and non-remote same-country physical jobs.
+  - **Geography**: Country/city targets accept `local_city`, `country_remote`, `worldwide_remote`, and physical `same_country` postings (for non-remote targets), while rejecting foreign-restricted remote jobs and `unknown` geography.
+  - **Deduplication ([app/services/deduplication.py](app/services/deduplication.py))**: Removes duplicates by normalized URL (stripping tracking query params), provider job ID, and `(title, company, location)` signature.
+
+---
+
+## 12. Market Analytics
+
+Implemented deterministically in [app/services/analytics.py](app/services/analytics.py):
+
+- **Demand**: Computes `unique_postings`, `top_employers`, `posting_date_distribution`, `geographic_breakdown` (`local_city`, `other_country`, `country_remote`, `worldwide_remote`, `unknown`), and `provider_counts`.
+- **Compensation**:
+  - Strictly separates **employer-disclosed** salaries from **algorithmically predicted** salaries (`salary_is_predicted`).
+  - Never treats missing salaries as `0` and never combines different currencies or pay periods.
+  - Accepts `requested_currency`; prefers matching-currency cohorts when present and records `currency_mismatch_note` if disclosed salaries use a different currency (e.g., `USD` when `INR` was requested) without fabricating conversions.
+  - Suppresses percentiles/salary bands when `< 5` disclosed postings exist (`MIN_DISCLOSED_SALARY_OBSERVATIONS = 5`).
+- **Skills**: Merges structured tags, regex-matched description skills, and optional Gemini semantic skill extraction (batched in chunks of `200`), normalized via `SKILL_ALIASES` and counted at most once per posting.
+- **Confidence & Insufficient Evidence**: `outlook_basis="insufficient_evidence"` is triggered when `< 10` retained postings exist (`DEFAULT_MIN_OUTLOOK_EVIDENCE_THRESHOLD = 10`) or `0` postings are retained.
+
+---
+
+## 13. Final Market Brief
+
+Schema in [app/schemas/market_brief.py](app/schemas/market_brief.py) (`MarketBrief`), validated and rendered by [app/services/market_brief.py](app/services/market_brief.py):
+
+- `executive_summary` (2–3 sentences enforced by validator)
+- `key_insights` (`insight`, `confidence`, `supporting_posting_count`, `evidence`, `metric_source`, `metric_value`)
+- `recommendations` (`suggested_job_title`, `salary_band`, `top_skills`)
+- `hiring_outlook` (`"Favourable"`, `"Competitive"`, `"Hard to fill"`), `outlook_basis`, `hiring_outlook_reason`
+- `run_notes` (original request, clarification Q&A, counts, provider coverage, skipped/fallback/failed statuses, excluded postings, assumptions, limitations)
+
+*Illustrative schema shape (not real research data)*:
+```json
+{
+  "executive_summary": "Sentence one. Sentence two.",
+  "key_insights": [
+    {
+      "insight": "Sample insight.",
+      "confidence": "Low",
+      "supporting_posting_count": 2,
+      "evidence": "Verified metric.",
+      "metric_source": "demand",
+      "metric_value": 2.0
+    }
+  ],
+  "recommendations": {
+    "suggested_job_title": "Data Analyst",
+    "salary_band": null,
+    "top_skills": ["SQL", "Python"]
+  },
+  "hiring_outlook": "Competitive",
+  "outlook_basis": "insufficient_evidence",
+  "hiring_outlook_reason": "Limited sample size.",
+  "run_notes": { "postings_analysed": 2 }
+}
+```
+Exports are rendered consistently as JSON (`render_market_brief_json`) and Markdown (`render_market_brief_markdown`).
+
+---
+
+## 14. Frontend
+
+Built with React, TypeScript, Vite, Tailwind CSS, React Router, and Recharts in `frontend/src/`:
+
+- **Sticky Desktop Sidebar + Mobile Drawer**: `Sidebar.tsx` remains stationary while scrolling on desktop (`lg:sticky lg:top-0 lg:h-screen`) and collapses to a slide-over drawer on mobile.
+- **Interactive Workflows**: `NewResearchPage` (role, location, seniority, work mode, currency), `ClarificationForm`, `SearchPlanReview` (Approve / Modify / Reject), and `ResearchProgressPanel`.
+- **Recruiter-Focused `MarketBriefDashboard.tsx`**:
+  1. **Market Overview** (Executive Summary, JSON/Markdown download buttons, Hiring Outlook, reconciled KPIs, Geographic PieChart)
+  2. **Job Listings** (`JobListingsSection.tsx` — searchable, filterable by company/location/work mode/provider, paginated, external job links, honest missing-field labels)
+  3. **Hiring Employers** (postings, % share, locations, titles, click-to-filter Job Listings)
+  4. **Skills Analysis** (Top Requested Skills BarChart + provenance)
+  5. **Compensation Analysis** (employer-disclosed stats, small-sample warning, `currency_mismatch_note`, separate predicted cohort)
+  6. **Market Insights and Recommendations**
+  7. **Methodology, Limitations & Collapsible Advanced Details** (provider execution breakdown & excluded postings collapsed by default)
+
+---
+
+## 15. Backend and API
+
+Implemented in [app/api/main.py](app/api/main.py), [app/api/routes/health.py](app/api/routes/health.py), and [app/api/routes/research.py](app/api/routes/research.py):
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/api/health` | Health check (`status`, `service`, `version`, `checkpointer_backend`) |
+| `POST` | `/api/research` | Start a LangGraph research run (`StartResearchRequest` → `ResearchStatusResponse`) |
+| `GET` | `/api/research/{research_id}` | Poll current session status, progress, and pending interrupt |
+| `POST` | `/api/research/{research_id}/clarify` | Resume clarification interrupt with `ClarifyResearchRequest` |
+| `GET` | `/api/research/{research_id}/plan` | Retrieve generated `SearchPlan` (`SearchPlanResponse`) |
+| `POST` | `/api/research/{research_id}/approve` | Approve, modify, or reject search plan (`ApprovalRequest`) |
+| `GET` | `/api/research/{research_id}/report` | Retrieve `MarketBrief`, `MarketAnalytics`, and retained `job_postings` |
+| `GET` | `/api/research/{research_id}/download` | Download JSON or Markdown report (`format=json\|markdown`) |
+| `GET` | `/{full_path:path}` | Serve React SPA & `/assets/*` static files (preserving `/docs`, `/openapi.json`, and 404 for unknown `/api/*`) |
+
+---
+
+## 16. Error Handling and Reliability
+
+- **Gemini 429 Quota Exhaustion**: `QuotaAwareChatGoogleGenerativeAI` fails fast without retrying; `search_planning_node` records a sanitized `rate_limit_429` message; `search_agent_node` executes approved `pending_search_calls`; `generate_market_brief()` triggers `build_deterministic_fallback_brief()`.
+- **Provider Failures & Timeouts**: Isolated per provider inside `ThreadPoolExecutor` / `ToolNode`; one provider timeout or HTTP error does not abort healthy providers.
+- **Zero Results / Insufficient Evidence**: `build_zero_postings_market_brief()` generates a valid `MarketBrief` with `postings_analysed=0`, `outlook_basis="insufficient_evidence"`, and `salary_band=None`.
+- **Invalid Structured Output**: `validate_brief_against_analytics()` rejects unverified numeric claims, retries up to 2 times with validation feedback, and falls back deterministically if needed.
+- **Secret Redaction**: `_sanitize_llm_error()` and `_sanitize_error_message()` redact API keys (`AIza...`), tokens, and local filesystem paths before returning API errors.
+
+---
+
+## 17. Testing
+
+- **Latest Verified Backend Unit & API Suite** (`pytest -v -m "not integration"`): **`163 passed, 5 deselected`** (exit code `0`, verified at commit `130ca349053a1695c58a25836b8338c23af3da7e`).
+- **Frontend Verification**: `npx.cmd tsc --noEmit` and `npm.cmd run build` passed prior to the backend-only quota reliability commit `130ca34` (no frontend files were changed in `130ca34`).
+- **Integration Suite** (`pytest -v -m integration`): Tests live public providers and live Gemini end-to-end calls separately from mocked unit/API tests. Live Gemini integration tests require available `GOOGLE_API_KEY` quota and fail with `429 RESOURCE_EXHAUSTED` when the free-tier daily quota (`500`/day) is exhausted.
+
+---
+
+## 18. Project Structure
 
 ```text
 talent-market-scout/
 ├── app/
-│   ├── graph/
-│   │   ├── state.py          # TypedDict AgentState & initial state factory
-│   │   ├── nodes.py          # intake, assess_clarity, clarify, plan_search, execute_search
-│   │   ├── routing.py        # route_clarity conditional edge logic
-│   │   └── builder.py        # build_graph() (Phase 1 / tool-ready) & build_scout_graph()
-│   ├── llm/
-│   │   └── gemini.py         # Isolated ChatGoogleGenerativeAI & capability checks
-│   ├── schemas/
-│   │   ├── hiring_request.py # HiringRequest & ClarityAssessment Pydantic v2 models
-│   │   └── search_plan.py    # SearchPlan Pydantic v2 model
-│   ├── services/
-│   │   ├── jobs_provider.py  # JobsProvider ABC, JobSearchQuery, JobPosting, HTTP error types
-│   │   ├── youth4work_provider.py
-│   │   ├── arbeitnow_provider.py
-│   │   ├── orchestrator.py   # Provider selection & 2-round query expansion
-│   │   └── deduplication.py  # URL normalization & cross-provider deduplication
-│   ├── tools/
-│   │   └── jobs_tools.py     # create_search_jobs_tool(provider) LangChain @tool wrapper
-│   └── utils/
-│       └── config.py         # Environment loading & ConfigurationError
-├── tests/
-│   ├── conftest.py
-│   ├── test_clarity.py
-│   ├── test_graph.py
-│   ├── test_hitl.py
-│   ├── test_jobs_providers.py
-│   └── test_stabilization.py
-├── .env.example
-├── .gitignore
-├── main.py
-└── requirements.txt
+│   ├── api/            # FastAPI app, SQLite ResearchStore, routes, OpenAPI schemas
+│   ├── graph/          # StateGraph builder, AgentState, nodes, conditional routing
+│   ├── llm/            # QuotaAwareChatGoogleGenerativeAI wrapper
+│   ├── schemas/        # Pydantic v2 models (HiringRequest, ClarityAssessment, SearchPlan, MarketAnalytics, MarketBrief)
+│   ├── services/       # 12 provider adapters, orchestrator, deduplication, analytics, market_brief
+│   ├── tools/          # LangChain @tool wrapper (create_search_jobs_tool)
+│   └── utils/          # Environment settings & ConfigurationError
+├── docs/               # Architecture, failure modes, assessment mapping, demo script, checklist
+├── frontend/           # React + TypeScript + Vite + Tailwind + Recharts SPA
+├── live_test_results/  # Recorded 5-scenario live provider outputs
+├── samples/            # Official sample runs (clear & ambiguous/clarification)
+├── scripts/            # CLI sample and live scenario runners
+├── tests/              # 163 unit/API tests + 5 integration tests
+├── main.py             # Interactive CLI entrypoint
+├── render.yaml         # Render Free single-service Blueprint
+├── requirements.txt    # Python dependencies
+└── .env.example        # Environment variable template
 ```
 
----
-
-## LangGraph Workflow
-
-```text
-START
-  │
-  ▼
-intake
-  │
-  ▼
-assess_clarity ◀──────────────────────┐
-  │                                   │
-  ├── "clarify" ──▶ clarify (interrupt / Command(resume=...))
-  │
-  └── "continue"
-        ├── Phase 1 (build_graph): END (or agent ◀──▶ ToolNode when tools=[...])
-        └── Full Scout (build_scout_graph):
-              plan_search
-                │
-                ▼
-              approve_search_plan (interrupt / Command(resume=...))
-                ├── "reject" ──▶ END
-                └── "execute" ──▶ prepare_search
-                                    │
-                                    ▼
-                                  search_agent (bind_tools) ──▶ ToolNode (search_jobs)
-                                    ▲                                │
-                                    │                                ▼
-                              expand_search ◀── route_search_expansion ── collect_search_results
-                                (<= 2 rounds)         │
-                                                      └── "analyze" ──▶ analyze_market ──▶ generate_market_brief ──▶ END
-```
+> **Canonical Sample Directories**: `samples/01_data_analyst_bangalore/` and `samples/02_engineer_texas/` are the canonical sample directories prepared for assignment submission. The older `samples/clear_request/` and `samples/ambiguous_request/` directories are retained as original execution artifacts.
 
 ---
 
-## Supported Job Data Providers
+## 19. Local Setup (Windows PowerShell)
 
-| Provider | Endpoint | Auth | Coverage & Notes |
-| :--- | :--- | :--- | :--- |
-| **Youth4work** | `POST https://mcp.youth4work.com/api/v1/public/tools/search_jobs` | None | Indian & remote roles; server-side `query`, `city`, `type`, `page`; returns `title`, `company`, `city`, `skills`, `experienceYears`, `posted`, `url` (no `description`; `salary` rarely present). |
-| **Arbeitnow** | `GET https://www.arbeitnow.com/api/job-board-api` | None | Europe, UK & international remote tech roles; client-side filtering; includes `description`, `tags`, `remote`, `location`, `created_at`, `url` (TTL cache & `429` backoff). |
-| **Jobicy** | `GET https://jobicy.com/api/v2/remote-jobs` | None | Remote-only listings with cursor/tag/geo filtering; used for remote searches and Round 2 remote fallback; includes `description`, `jobLevel`, `salaryMin/Max` where available. |
-| **YubHub** | `GET https://api.yubhub.co/search` | None (`CC BY 4.0`) | US, UK, DE, CA, FR, AU, NZ & remote live roles; returns `title`, `company`, `location`, `salary_range`, `work_arrangement`, `experience_level`, `source_url`; requires attribution `Data by YubHub (https://yubhub.co)`. |
-| **Himalayas** | `GET https://himalayas.app/jobs/api` | None | Remote-only international roles with cursor pagination, descriptions, categories, and structured salary when provided. |
-| **Remotive** | `GET https://remotive.com/api/remote-jobs` | None | Remote-only international roles with descriptions and tags; TTL-cached (600s) to respect polling limits. |
-| **Greenhouse / Lever / Ashby** | Public ATS board APIs | None (board-scoped) | Employer career-board APIs scoped to configured `GREENHOUSE_BOARD_TOKENS`, `LEVER_COMPANIES`, and `ASHBY_BOARDS` (not universal job-search APIs). |
-| **USAJOBS** *(optional)* | `GET https://data.usajobs.gov/api/search` | `USAJOBS_API_KEY`, `USAJOBS_USER_AGENT` | Official US federal job listings with USD salary ranges; skipped gracefully if unconfigured. |
-| **Adzuna** *(optional)* | `GET https://api.adzuna.com/v1/api/jobs/{country}/search/{page}` | `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | India & international local roles; preserves `salary_is_predicted` separately from employer-disclosed salaries; skipped gracefully if unconfigured. |
-| **Jooble** *(optional)* | `POST https://{JOOBLE_HOST}/api/{key}` | `JOOBLE_API_KEY` | Regional local roles (e.g., `in.jooble.org`); preserves free-text salary in metadata; skipped gracefully if unconfigured. |
-
-Additional documentation:
-- [Architecture](docs/ARCHITECTURE.md)
-- [Recruiter Workflow](docs/WORKFLOW.md)
-- [Data Sources](docs/DATA_SOURCES.md)
-- [Demo Script](docs/DEMO_SCRIPT.md)
-
----
-
-## Failure-Handling & Evidence Guarantees
-
-- **LLM Fallback**: `search_agent_node` catches Gemini `429` / `503` / timeout errors, records a sanitized diagnostic, and dispatches only the approved `pending_search_calls` through `ToolNode`. `generate_market_brief` retries validation failures and falls back to a deterministic `MarketBrief` (`generation_method: "deterministic_fallback"`) if Gemini is unavailable.
-- **Provider Isolation**: Individual provider HTTP `429`, `5xx`, or timeout errors are isolated per provider so healthy providers still contribute postings and `provider_execution_status` reports `executed`, `remote_fallback_only`, `skipped`, or `failed`.
-- **Evidence Discipline**: Predicted salaries are never mixed into employer-disclosed statistics, salary bands are suppressed when fewer than 5 disclosed observations exist, and zero-posting searches return a valid `insufficient_evidence` brief without fabricating skills or salaries.
-
----
-
-## Gemini Integration
-
-All LLM configuration is isolated in `app/llm/gemini.py` using `ChatGoogleGenerativeAI`:
-- Credentials and model selection are read from environment variables (`GOOGLE_API_KEY`, `GEMINI_MODEL`).
-- `verify_gemini_capabilities()` validates that the configured model supports `with_structured_output()` and `bind_tools()`.
-- API keys are never hardcoded or logged.
-
----
-
-## Installation Instructions
-
-```bash
-git clone https://github.com/<your-username>/talent-market-scout-agent.git
+```powershell
+git clone https://github.com/Adi6523/talent-market-scout-agent.git
 cd talent-market-scout-agent
 python -m venv .venv
-```
-
-Activate the virtual environment:
-- **Windows (PowerShell)**: `.\.venv\Scripts\Activate.ps1`
-- **macOS / Linux**: `source .venv/bin/activate`
-
-Install dependencies:
-```bash
-pip install -r requirements.txt
-```
-
----
-
-## Environment Configuration
-
-Copy `.env.example` to `.env` and set your Gemini API key:
-
-```bash
-cp .env.example .env
-```
-
-```env
-GOOGLE_API_KEY=your-google-api-key-here
-GEMINI_MODEL=gemini-2.5-flash
-```
-
-Optional provider overrides in `.env` (defaults shown):
-- `YOUTH4WORK_BASE_URL=https://mcp.youth4work.com`
-- `ARBEITNOW_BASE_URL=https://www.arbeitnow.com`
-- `JOBS_API_TIMEOUT_SECONDS=15.0`
-
----
-
-## How to Run the Application
-
-Run the interactive Phase 1 CLI demo:
-
-```bash
-python main.py
-```
-
-Run both official Phase 9 end-to-end sample scenarios (saves outputs to `samples/clear_request/` and `samples/ambiguous_request/`):
-
-```bash
-python scripts/run_samples.py
-```
-
-- **Sample A (`samples/clear_request/`)**: `"Find Data Analyst jobs in Bangalore, India."` — passes clarity assessment without interruption, plans search, retrieves & deduplicates live postings, runs market analytics, and generates `market_brief.json`, `market_brief.md`, and `run_metadata.json`.
-- **Sample B (`samples/ambiguous_request/`)**: `"Find Engineer jobs in Texas."` — triggers `interrupt()` with Gemini clarifying questions, resumes via `Command(resume=...)` using the same `thread_id`, and saves `clarification_transcript.json`, `market_brief.json`, `market_brief.md`, and `run_metadata.json`.
-
----
-
-## Human-in-the-Loop (HITL) Workflows
-
-The full research graph (`build_scout_graph()` in `app/graph/builder.py`) uses LangGraph `interrupt()` and `MemorySaver` checkpointing for two human-in-the-loop review gates on the same `thread_id`:
-
-1. **Clarification Workflow (`clarify`)**:
-   - Triggered when `assess_clarity` determines the hiring request is ambiguous (e.g., `"Find Engineer jobs in Texas."`).
-   - Pauses with `type: "clarification_request"` and 1–3 targeted questions.
-   - Resume with `Command(resume={question: answer, ...})` using the same `config = create_thread_config(thread_id)`.
-
-2. **Search-Plan Approval Workflow (`approve_search_plan`)**:
-   - Triggered after `plan_search` generates a `SearchPlan` and **before** any job provider APIs are called.
-   - Pauses with `type: "search_plan_approval"` and `search_plan_review` containing target role, location, country, seniority, work mode, currency, search keywords, selected providers, search filters, maximum results, and planned expansion strategy.
-   - Supported `Command(resume=...)` payloads:
-     - **Approve** (continues to `execute_search`):
-       ```python
-       graph.invoke(Command(resume={"action": "approve", "feedback": "Looks good."}), config=config)
-       ```
-     - **Modify** (validates against `SearchPlan`, updates the plan, and pauses again for re-approval):
-       ```python
-       graph.invoke(
-           Command(
-               resume={
-                   "action": "modify",
-                   "modifications": {
-                       "target_posting_count": 35,
-                       "work_mode": "hybrid",
-                       "search_queries": ["Data Analyst", "BI Analyst"],
-                   },
-                   "feedback": "Include BI Analyst and increase target count.",
-               }
-           ),
-           config=config,
-       )
-       ```
-     - **Reject** (terminates the run cleanly without calling any provider):
-       ```python
-       graph.invoke(Command(resume={"action": "reject", "feedback": "Wrong target market."}), config=config)
-       ```
-     - **Invalid responses** return a `validation_error` and re-prompt without starting provider calls.
-
----
-
-## FastAPI Backend & Persistence
-
-The `app/api/` package exposes the LangGraph research workflow over REST for React/web clients while reusing the existing graph nodes, `SearchPlan`, analytics, and `MarketBrief` services:
-
-- **Persistence**: Uses SQLite (`data/scout_api.db`, configurable via `SCOUT_API_DB_PATH`) with WAL mode and `langgraph-checkpoint-sqlite` (`SqliteSaver`) to persist `research_id -> thread_id` mappings, workflow status, and paused interrupts across server restarts.
-- **Endpoints**:
-  - `GET /api/health` — API health and checkpointer backend.
-  - `POST /api/research` — Start a new research run (`awaiting_clarification` or `awaiting_plan_approval`).
-  - `GET /api/research/{research_id}` — Poll status, active interrupt, progress, and sanitized errors.
-  - `POST /api/research/{research_id}/clarify` — Submit clarification answers on the same `thread_id`.
-  - `GET /api/research/{research_id}/plan` — Inspect the generated `SearchPlan` and review summary.
-  - `POST /api/research/{research_id}/approve` — `approve`, `modify` (with re-approval loop), or `reject` the search plan.
-  - `GET /api/research/{research_id}/report` — Retrieve validated `MarketBrief` JSON and `generation_method` (`gemini` or `deterministic_fallback`).
-  - `GET /api/research/{research_id}/download?format=json|markdown` — Download JSON or Markdown report.
-
-### Start the API Locally (Windows PowerShell)
-
-```powershell
-cd "e:\Talent Market Scout Agent\talent-market-scout"
 .\.venv\Scripts\Activate.ps1
-python -m uvicorn app.api.main:app --host 127.0.0.1 --port 8000 --reload
+pip install -r requirements.txt
+Copy-Item .env.example .env
+# Edit .env to set GOOGLE_API_KEY (and optional provider keys)
 ```
 
-- **API Base URL**: `http://127.0.0.1:8000`
-- **Swagger / OpenAPI Docs**: `http://127.0.0.1:8000/docs`
-
----
-
-## React Frontend
-
-A React + TypeScript + Vite + Tailwind CSS + Recharts workspace lives in `frontend/`, supporting:
-- **Dashboard (`/`)**: Workspace metrics, recent activity, quick-start CTA, and backend health status.
-- **New Research (`/research/new`)**: Validated hiring request form connected to `POST /api/research`.
-- **Research Details (`/research/:researchId`)**: Truthful workflow progress & safe polling, interactive `ClarificationForm` (`POST /clarify`), interactive `SearchPlanReview` (`approve` / `modify` / `reject` via `POST /approve`), and lazy-loaded `MarketBriefDashboard` with Recharts charts and JSON/Markdown downloads.
-- **Research History (`/history`)**: Locally indexed sessions with **Sync with Backend** confirmation (`GET /api/research/{id}`).
-- **Settings (`/settings`)**: API base URL, live `/api/health` diagnostics, and Swagger `/docs` link.
-
-### Frontend Installation & Startup (Windows PowerShell)
-
+**Run Backend API**:
 ```powershell
-cd "e:\Talent Market Scout Agent\talent-market-scout\frontend"
-copy .env.example .env
+.\.venv\Scripts\python.exe -m uvicorn app.api.main:app --host 127.0.0.1 --port 8000
+```
+
+**Run Frontend Dev Server (separate terminal)**:
+```powershell
+cd frontend
 npm install
-npm run dev
+Copy-Item .env.example .env
+npm run dev -- --host 127.0.0.1 --port 5173
 ```
 
-- **Frontend URL**: `http://127.0.0.1:5173` (ensure the FastAPI backend is running on `http://127.0.0.1:8000`)
-- **Environment variable** (`frontend/.env`): `VITE_API_BASE_URL=http://127.0.0.1:8000`
-
----
-
-## How to Run Tests
-
-Run all deterministic unit & mocked end-to-end tests (no API key required):
-```bash
-pytest -v -m "not integration"
-```
-
-Run the live Gemini integration test (requires `GOOGLE_API_KEY` in `.env`):
-```bash
-pytest -v -m integration
+**Run CLI**:
+```powershell
+.\.venv\Scripts\python.exe main.py
 ```
 
 ---
 
-## Example User Requests
+## 20. Environment Variables
 
-- **Clear Request**: `"Data Analyst, Bangalore"` or `"Find Software Engineer jobs in Bangalore, India."` — skips clarification and proceeds directly to search-plan approval.
-- **Ambiguous Request**: `"Engineer, Texas"` — triggers `interrupt()` with 1–3 targeted clarifying questions, preserves state with `MemorySaver` / `SqliteSaver`, and resumes via `Command(resume=...)` on the same `thread_id`.
+Defined in [.env.example](.env.example) and loaded by [app/utils/config.py](app/utils/config.py):
 
----
-
-## 2–3 Minute Demo Walkthrough
-
-1. **Start Backend & Frontend**: Launch `uvicorn app.api.main:app --host 127.0.0.1 --port 8000` and `npm run dev -- --host 127.0.0.1 --port 5173` in `frontend/`.
-2. **Submit Ambiguous Request (`/research/new`)**: Enter `"Find Engineer jobs in Texas."` and submit; the UI pauses at `ClarificationForm` with Gemini's targeted questions.
-3. **Resume Same Thread**: Answer `"Software Engineer"` and `"Austin, TX"` and submit; the same `thread_id` resumes and pauses at `SearchPlanReview`.
-4. **Approve & Execute**: Review providers, keywords, and expansion strategy, then click **Approve**; `ToolNode` executes `search_jobs` with up to 2 conditional expansion rounds, runs deterministic analytics, and renders `MarketBriefDashboard`.
-5. **Inspect & Export**: Review Demand, Compensation (with missing/predicted separation), Skills, and `RunNotes`, then download both **JSON** and **Markdown** reports.
+- **Required for live LLM calls**: `GOOGLE_API_KEY`, `GEMINI_MODEL` (default `gemini-2.5-flash`).
+- **Optional Paid/Credentialed Providers**: `ADZUNA_APP_ID`, `ADZUNA_APP_KEY`, `JOOBLE_API_KEY`, `JOOBLE_HOST` (default `in.jooble.org`), `USAJOBS_API_KEY`, `USAJOBS_USER_AGENT`.
+- **Optional ATS Board Slugs**: `GREENHOUSE_BOARD_TOKENS`, `LEVER_COMPANIES`, `ASHBY_BOARDS`.
+- **Optional Runtime Settings**: `SCOUT_API_DB_PATH` (default `data/scout_api.db` locally, `/tmp/scout_api.db` on Render Free), `CORS_ALLOWED_ORIGINS`, `ENABLED_PROVIDERS`, `JOBS_TIMEOUT_SECONDS`.
 
 ---
 
-## Current Development Status
+## 21. Deployment
 
-- **Completed**:
-  - LangGraph `StateGraph` with `MemorySaver` (CLI/scripts) and SQLite `SqliteSaver` (FastAPI API) checkpointing.
-  - Gemini 2.5 Flash structured output, semantic skill extraction, and evidence-validated `MarketBrief` generation (with bounded validation retries and deterministic fallback).
-  - Multi-provider job search (`Youth4work`, `Arbeitnow`, `Jobicy`, plus optional `Adzuna` and `Jooble`), 2-round query expansion, geographic classification, and cross-provider deduplication.
-  - Dual HITL `interrupt()` gates: Clarification (`clarify`) and Search-Plan Approval (`approve_search_plan`).
-  - FastAPI REST API (`app/api/`) and code-split React + TypeScript frontend (`frontend/`).
-- **Not Included**: Multi-user authentication and cloud deployment configuration.
+Configured for **single-service $0/month Render Free deployment** ([render.yaml](render.yaml)):
+
+- **Build Command**: `pip install -r requirements.txt && npm --prefix frontend ci && npm --prefix frontend run build`
+- **Start Command**: `uvicorn app.api.main:app --host 0.0.0.0 --port $PORT --workers 1`
+- **Health Check**: `/api/health`
+- **Static Serving**: FastAPI mounts `frontend/dist/assets` and serves `frontend/dist/index.html` for `/` and SPA routes.
+- **Important Render Free Constraints**: Uses single-worker Uvicorn and ephemeral SQLite at `/tmp/scout_api.db` (sessions and checkpoints reset on restarts, sleeps, or redeploys; free instances also experience cold starts after inactivity). Note: if the Render service was created manually rather than via Blueprint, verify the Render Dashboard **Build Command** and `PYTHON_VERSION=3.11.11` match `render.yaml`.
 
 ---
 
-## Known Limitations
+## 22. Known Limitations
 
-- `ADZUNA_APP_ID`, `ADZUNA_APP_KEY`, and `JOOBLE_API_KEY` are optional; when unconfigured in `.env`, those providers are gracefully skipped.
-- Neither Youth4work (in sampled responses) nor Arbeitnow returns structured `salary_min`, `salary_max`, or `currency` fields; missing salary data is reported as unavailable rather than fabricated.
-- `POST /api/research/{id}/approve` executes search, analytics, and brief generation synchronously in a FastAPI worker thread, so intermediate sub-node progress is not streamed mid-execution.
-- Single-node SQLite persistence (`data/scout_api.db` locally, or `/tmp/scout_api.db` on Render Free) is intended for single-process `uvicorn` (`--workers 1`). On Render Free, filesystem storage is ephemeral, so SQLite research history and LangGraph checkpoints reset after service restarts, sleeps, or redeployments.
+- **Provider Data Coverage**: Free public APIs return a limited sample rather than total market demand; ATS feeds (`greenhouse`, `lever`, `ashby`) only search configured company boards.
+- **Gemini Free-Tier Quota**: Exhausting the 500/day free-tier quota switches intake/planning/skill extraction/brief generation to deterministic fallbacks until quota resets.
+- **Incomplete Salary Disclosure**: Many retrieved postings omit structured salary fields; small sample sizes (`<5` disclosed) suppress benchmark bands.
+- **Ephemeral SQLite on Render Free**: Research history and LangGraph checkpoints reset on container restarts/redeploys.
+- **Single-Process Assumption**: `--workers 1` is required to avoid SQLite write contention.
+
+---
+
+## 23. Future Improvements *(Not Yet Implemented)*
+
+- Managed PostgreSQL database & Postgres-backed LangGraph checkpointer for durable multi-worker persistence.
+- Additional country-specific job aggregators and scheduled/cached market snapshots for historical trend tracking.
+- Multi-user authentication and workspace isolation.
+- Automated LLM evaluation datasets for clarity and brief quality benchmarking.
+
+---
+
+## 24. Demo
+
+See the step-by-step presenter and engineering walkthrough in [docs/DEMO_WALKTHROUGH.md](docs/DEMO_WALKTHROUGH.md).
+
+---
+
+## 25. Repository
+
+- **GitHub**: https://github.com/Adi6523/talent-market-scout-agent
+- **Live URL**: https://talent-market-scout-agent-yktr.onrender.com
+- *(No `LICENSE` file is currently present in the repository.)*

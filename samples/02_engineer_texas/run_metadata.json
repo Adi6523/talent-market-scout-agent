@@ -1,0 +1,148 @@
+{
+  "sample_name": "Sample Run B - Ambiguous Request",
+  "original_request": "Find Engineer jobs in Texas.",
+  "thread_id": "f919e36c-d9af-4325-9b92-c8e10e019ebc",
+  "execution_timestamp": "2026-12-13T08:58:37.963894+00:00",
+  "clarification_required": true,
+  "questions_asked": [
+    "What specific engineering discipline or specialization are you looking for (e.g., Software, Mechanical, Civil)?",
+    "Is there a specific city or region within Texas where you would like to target the search?"
+  ],
+  "answers_provided": {
+    "What specific engineering discipline or specialization are you looking for (e.g., Software, Mechanical, Civil)?": "Software Engineer",
+    "Is there a specific city or region within Texas where you would like to target the search?": "Austin, TX"
+  },
+  "search_plan": {
+    "original_role": "Software Engineer",
+    "original_location": "Austin, TX",
+    "country": "United States",
+    "title_variations": [
+      "Software Engineer",
+      "Software Developer",
+      "Full Stack Engineer",
+      "Backend Engineer"
+    ],
+    "location_variations": [
+      "Austin, TX",
+      "Texas",
+      "Remote"
+    ],
+    "seniority": null,
+    "work_mode": null,
+    "job_type": "full-time",
+    "date_range": "past_month",
+    "target_posting_count": 25,
+    "selected_providers": [
+      "arbeitnow",
+      "youth4work"
+    ],
+    "search_queries": [
+      "Software Engineer Austin TX",
+      "Software Developer Austin",
+      "Software Engineer Texas",
+      "Software Engineer Remote"
+    ],
+    "expansion_strategy": "Start with specific title and location queries in Austin, TX. If insufficient results are returned, expand the location to the state of Texas, add broader title variations like Software Developer, and finally include remote listings."
+  },
+  "providers_selected": [],
+  "providers_skipped_and_reasons": {
+    "adzuna": "ADZUNA_APP_ID / ADZUNA_APP_KEY not configured in environment.",
+    "jooble": "JOOBLE_API_KEY not configured in environment.",
+    "youth4work": "Youth4work only covers Indian jobs and does not support US geographic searches.",
+    "arbeitnow": "Arbeitnow primarily covers Europe/UK/international remote roles with limited US local coverage.",
+    "jobicy": "Jobicy provides remote-only listings and is reserved for remote searches/fallback."
+  },
+  "total_raw_postings_fetched": 23,
+  "irrelevant_postings_excluded": 20,
+  "invalid_postings_excluded": 0,
+  "duplicates_removed": 0,
+  "unique_postings_after_deduplication": 3,
+  "truncated_postings_count": 0,
+  "postings_retained_for_analysis": 3,
+  "expansion_rounds_used": 2,
+  "compensation_data_availability": {
+    "status": "available",
+    "unavailable_reason": null,
+    "postings_with_salary": 2,
+    "postings_without_salary": 1
+  },
+  "market_analytics_summary": {
+    "unique_postings": 3,
+    "batch_count": 1,
+    "top_employers": [
+      {
+        "employer": "Fleetio",
+        "count": 1
+      },
+      {
+        "employer": "Flipturn",
+        "count": 1
+      },
+      {
+        "employer": "Nearform",
+        "count": 1
+      }
+    ],
+    "top_skills": [
+      {
+        "skill": "Artificial Intelligence",
+        "count": 3,
+        "percentage": 100.0
+      },
+      {
+        "skill": "TypeScript",
+        "count": 3,
+        "percentage": 100.0
+      },
+      {
+        "skill": "React",
+        "count": 2,
+        "percentage": 66.67
+      },
+      {
+        "skill": "API",
+        "count": 1,
+        "percentage": 33.33
+      },
+      {
+        "skill": "AWS",
+        "count": 1,
+        "percentage": 33.33
+      },
+      {
+        "skill": "Backend Development",
+        "count": 1,
+        "percentage": 33.33
+      },
+      {
+        "skill": "Claude",
+        "count": 1,
+        "percentage": 33.33
+      },
+      {
+        "skill": "Cursor",
+        "count": 1,
+        "percentage": 33.33
+      },
+      {
+        "skill": "Excel",
+        "count": 1,
+        "percentage": 33.33
+      },
+      {
+        "skill": "Firmware",
+        "count": 1,
+        "percentage": 33.33
+      }
+    ]
+  },
+  "final_brief_generation_status": "generated",
+  "errors_and_limitations": [
+    "Skipped provider 'youth4work': Youth4work only covers Indian jobs and does not support US geographic searches.",
+    "Skipped provider 'arbeitnow': Arbeitnow primarily covers Europe/UK/international remote roles with limited US local coverage.",
+    "Skipped provider 'jobicy': Jobicy provides remote-only listings and is reserved for remote searches/fallback.",
+    "Expanded Round 2 to geographically filtered remote listings for 'Austin, TX'.",
+    "Unconfigured provider 'adzuna': ADZUNA_APP_ID / ADZUNA_APP_KEY not configured in environment.",
+    "Unconfigured provider 'jooble': JOOBLE_API_KEY not configured in environment."
+  ]
+}

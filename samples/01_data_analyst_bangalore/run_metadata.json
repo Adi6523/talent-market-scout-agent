@@ -1,0 +1,134 @@
+{
+  "sample_name": "Sample Run A - Clear Request",
+  "original_request": "Find Data Analyst jobs in Bangalore, India.",
+  "thread_id": "8048d0da-e808-469f-830d-71337bdf0cf4",
+  "execution_timestamp": "2026-12-13T08:58:25.380921+00:00",
+  "clarification_required": false,
+  "questions_asked": [],
+  "answers_provided": {},
+  "search_plan": {
+    "original_role": "Data Analyst",
+    "original_location": "Bangalore, India",
+    "country": "India",
+    "title_variations": [
+      "Data Analyst",
+      "Data Analytics Specialist",
+      "Business Data Analyst",
+      "Junior Data Analyst"
+    ],
+    "location_variations": [
+      "Bangalore, India",
+      "Karnataka, India",
+      "Remote, India"
+    ],
+    "seniority": null,
+    "work_mode": null,
+    "job_type": "full-time",
+    "date_range": null,
+    "target_posting_count": 50,
+    "selected_providers": [
+      "youth4work"
+    ],
+    "search_queries": [
+      "Data Analyst Bangalore",
+      "Data Analytics Specialist Bangalore",
+      "Business Data Analyst Bangalore",
+      "Data Analyst India"
+    ],
+    "expansion_strategy": "If initial results in Bangalore are insufficient, expand location variations to broader regions within Karnataka and nationwide remote listings, while broadening title variations to include BI Analyst and Reporting Analyst."
+  },
+  "providers_selected": [
+    "youth4work"
+  ],
+  "providers_skipped_and_reasons": {
+    "adzuna": "ADZUNA_APP_ID / ADZUNA_APP_KEY not configured in environment.",
+    "jooble": "JOOBLE_API_KEY not configured in environment.",
+    "arbeitnow": "Arbeitnow covers Europe/UK/international remote roles and lacks Indian local coverage.",
+    "jobicy": "Jobicy provides remote-only listings and is reserved for remote searches/fallback."
+  },
+  "total_raw_postings_fetched": 4,
+  "irrelevant_postings_excluded": 2,
+  "invalid_postings_excluded": 0,
+  "duplicates_removed": 0,
+  "unique_postings_after_deduplication": 2,
+  "truncated_postings_count": 0,
+  "postings_retained_for_analysis": 2,
+  "expansion_rounds_used": 2,
+  "compensation_data_availability": {
+    "status": "unavailable",
+    "unavailable_reason": "No structured salary information available in retrieved postings.",
+    "postings_with_salary": 0,
+    "postings_without_salary": 2
+  },
+  "market_analytics_summary": {
+    "unique_postings": 2,
+    "batch_count": 1,
+    "top_employers": [
+      {
+        "employer": "Target Corporation",
+        "count": 2
+      }
+    ],
+    "top_skills": [
+      {
+        "skill": "Decision Making",
+        "count": 2,
+        "percentage": 100.0
+      },
+      {
+        "skill": "SQL Server",
+        "count": 2,
+        "percentage": 100.0
+      },
+      {
+        "skill": "Automation",
+        "count": 1,
+        "percentage": 50.0
+      },
+      {
+        "skill": "Data Analysis",
+        "count": 1,
+        "percentage": 50.0
+      },
+      {
+        "skill": "Data Science",
+        "count": 1,
+        "percentage": 50.0
+      },
+      {
+        "skill": "Econometrics",
+        "count": 1,
+        "percentage": 50.0
+      },
+      {
+        "skill": "Evaluation",
+        "count": 1,
+        "percentage": 50.0
+      },
+      {
+        "skill": "Governance",
+        "count": 1,
+        "percentage": 50.0
+      },
+      {
+        "skill": "Optimization",
+        "count": 1,
+        "percentage": 50.0
+      },
+      {
+        "skill": "Statistics",
+        "count": 1,
+        "percentage": 50.0
+      }
+    ]
+  },
+  "final_brief_generation_status": "generated",
+  "errors_and_limitations": [
+    "Skipped provider 'arbeitnow': Arbeitnow covers Europe/UK/international remote roles and lacks Indian local coverage.",
+    "Skipped provider 'jobicy': Jobicy provides remote-only listings and is reserved for remote searches/fallback.",
+    "Expanded role search from 'Data Analyst' to meaningful variants (Data Analytics Specialist, Business Data Analyst) in 'Bangalore, India'.",
+    "Expanded Round 2 to geographically filtered remote listings for 'Bangalore, India'.",
+    "Unconfigured provider 'adzuna': ADZUNA_APP_ID / ADZUNA_APP_KEY not configured in environment.",
+    "Unconfigured provider 'jooble': JOOBLE_API_KEY not configured in environment."
+  ]
+}

@@ -4,7 +4,7 @@
 
 Talent Market Scout Agent is a stateful, human-in-the-loop (HITL) hiring market intelligence system built for the Joveo AI Enablement Engineer Fellowship technical assessment. Rather than chaining opaque LLM calls, the application uses an explicit **LangGraph `StateGraph`** backed by typed state (`AgentState`), two `interrupt()` gates for clarification and search-plan approval, a LangChain `@tool` + `ToolNode` execution loop, deterministic Python eligibility and analytics engines, and a single-service **FastAPI + React** web interface.
 
-The core architectural principle is a strict separation of responsibilities: **Gemini** handles semantic tasks (natural-language intake, clarity assessment, search-plan phrasing, tool-call emission, description skill extraction, and narrative drafting), while **deterministic Python** enforces all hard recruiter constraints (role relevance, seniority, geography, work mode), salary segmentation, mathematical aggregation, and numerical brief validation.
+The core architectural principle is a strict separation of responsibilities: **`LLMProviderManager` (`Gemini → OpenRouter → Deterministic Fallback`, with OpenAI optional)** handles semantic tasks (natural-language intake, clarity assessment, search-plan phrasing, tool-call emission, description skill extraction, and narrative drafting), while **deterministic Python** enforces all hard recruiter constraints (role relevance, seniority, geography, work mode), salary segmentation, mathematical aggregation, and numerical brief validation.
 
 ---
 
@@ -16,7 +16,7 @@ flowchart LR
     FE -->|Same-Origin REST /api/*| API[FastAPI Backend]
     API <-->|Checkpoints & Runs| SQL[(SQLite + SqliteSaver)]
     API --> GRAPH[LangGraph StateGraph]
-    GRAPH <-->|Structured Output & Tool Calling| GEM["LLMProviderManager (Gemini -> OpenRouter -> OpenAI)"]
+    GRAPH <-->|Structured Output & Tool Calling| GEM["LLMProviderManager (Gemini -> OpenRouter -> Deterministic)"]
     GRAPH --> TOOL[search_jobs @tool + ToolNode]
     TOOL --> ORCH[12-Provider Orchestrator]
     ORCH --> FILT[Eligibility Filter & Deduplication]
@@ -97,7 +97,7 @@ Defined as a `TypedDict` in [app/graph/state.py](../app/graph/state.py):
 ## G. Data Processing
 
 1. **Normalization**: Each provider adapter maps raw JSON/RSS into the unified Pydantic `JobPosting` schema without inventing missing fields.
-2. **Deterministic Eligibility (`evaluate_posting_relevance`)**: Enforces `is_role_relevant()`, `is_seniority_compatible()` (rejecting mismatched levels and `unknown_seniority` on strict `Junior`/`Mid-level`/`Senior` queries), `is_work_mode_compatible()`, and strict country/remote eligibility.
+2. **Deterministic Eligibility (`evaluate_posting_relevance`)**: Enforces `is_role_relevant()`, `is_seniority_compatible()` (rejecting mismatched levels and `unknown_seniority` on strict `Junior`/`Mid-level`/`Senior` queries), `is_work_mode_compatible()`, and strict country/remote eligibility across six geographic categories (`local_city`, `other_same_country`, `other_country`, `country_remote`, `worldwide_remote`, `unknown`).
 3. **Deduplication**: `deduplicate_postings()` deduplicates by normalized URL (stripping tracking parameters), provider job ID, and `(title, company, location)` signature.
 4. **Analytics & Validation**: `analyze_market()` processes postings in batches of `200`, separates employer-disclosed vs. predicted salaries, preserves original currencies (`requested_currency` mismatch disclosure without conversion), and `validate_brief_against_analytics()` ensures Gemini cannot invent numeric claims.
 
@@ -105,7 +105,7 @@ Defined as a `TypedDict` in [app/graph/state.py](../app/graph/state.py):
 
 ## H. Failure Handling
 
-- **Gemini Quota (`429 RESOURCE_EXHAUSTED`)**: `QuotaAwareChatGoogleGenerativeAI` disables blind SDK retries (`max_retries=1`) and fails fast on 429 while retrying transient `5xx`/timeouts once; `search_planning_node`, `search_agent_node`, `analyze_market_node`, and `generate_market_brief()` all degrade cleanly to deterministic Python fallbacks.
+- **Gemini Quota (`429 RESOURCE_EXHAUSTED`)**: `QuotaAwareChatGoogleGenerativeAI` disables blind SDK retries (`max_retries=1`) and fails fast on 429 while retrying transient `5xx`/timeouts once; `FailoverChatModel` in `app/llm/provider_manager.py` fails over cleanly to `openrouter` (when configured) and then `intake_node`, `assess_clarity_node`, `search_planning_node`, `search_agent_node`, `analyze_market_node`, and `generate_market_brief()` degrade cleanly to sanitized deterministic Python fallbacks.
 - **Provider Isolation**: Failures, HTTP 429s, or timeouts in one provider are caught as `JobsProviderError` and recorded in `provider_coverage` without interrupting healthy providers.
 - **Zero Results**: `build_zero_postings_market_brief()` outputs a valid `insufficient_evidence` brief with `postings_analysed=0` and `salary_band=None`.
 

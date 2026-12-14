@@ -611,7 +611,7 @@ def test_geographic_classification_separates_local_country_and_remote_segments()
 
     target = "Bangalore, India"
     assert classify_posting_geography(local_p, target) == "local_city"
-    assert classify_posting_geography(other_in_p, target) == "other_country"
+    assert classify_posting_geography(other_in_p, target) == "other_same_country"
     assert classify_posting_geography(country_remote_p, target) == "country_remote"
     assert classify_posting_geography(worldwide_remote_p, target) == "worldwide_remote"
 
@@ -621,7 +621,7 @@ def test_geographic_classification_separates_local_country_and_remote_segments()
     )
     assert analytics.demand.geographic_breakdown == {
         "local_city": 1,
-        "other_country": 1,
+        "other_same_country": 1,
         "country_remote": 1,
         "worldwide_remote": 1,
     }
@@ -655,8 +655,33 @@ def test_geographic_classification_all_ten_edge_cases_and_reconciliation() -> No
             JobPosting(title="DA", location="Mumbai", work_mode="full-time", source="youth4work"),
             "Bangalore, India",
         )
+        == "other_same_country"
+    )
+    # 3b. Pune for Bangalore search is also other_same_country (never other_country)
+    assert (
+        classify_posting_geography(
+            JobPosting(title="DA", location="Pune, India", work_mode="full-time", source="adzuna"),
+            "Bangalore, India",
+        )
+        == "other_same_country"
+    )
+    # 3c. Physical posting in another country (London, UK for Bangalore search) -> other_country
+    assert (
+        classify_posting_geography(
+            JobPosting(title="DA", location="London, UK", work_mode="full-time", source="adzuna"),
+            "Bangalore, India",
+        )
         == "other_country"
     )
+    # 3d. Unknown geography markers -> unknown
+    for unk_loc in ("Unknown", "Unspecified", "N/A", ""):
+        assert (
+            classify_posting_geography(
+                JobPosting(title="DA", location=unk_loc, work_mode="full-time", source="adzuna"),
+                "Bangalore, India",
+            )
+            == "unknown"
+        )
     # 4. India-eligible remote
     assert (
         classify_posting_geography(
@@ -705,20 +730,20 @@ def test_geographic_classification_all_ten_edge_cases_and_reconciliation() -> No
         )
         == "other_country"
     )
-    # 10. Texas state-level posting is not counted as Austin-local
+    # 10. Texas state-level posting is same-country (USA), not Austin-local or other_country
     assert (
         classify_posting_geography(
             JobPosting(title="SE", location="Texas", work_mode="full-time", source="adzuna"),
             "Austin, TX",
         )
-        == "other_country"
+        == "other_same_country"
     )
     assert (
         classify_posting_geography(
             JobPosting(title="SE", location="Texas", work_mode="full-time", source="adzuna"),
             "Texas",
         )
-        == "other_country"
+        == "other_same_country"
     )
 
 

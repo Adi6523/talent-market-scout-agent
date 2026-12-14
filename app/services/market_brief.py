@@ -37,6 +37,7 @@ _NUMBER_WITH_SUFFIX_RE = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*([kKmM])?")
 
 _GEO_LABELS = {
     "local_city": "Local city opportunities",
+    "other_same_country": "Other city in same country opportunities",
     "other_country": "Other country opportunities",
     "country_remote": "Country-eligible remote opportunities",
     "worldwide_remote": "Worldwide remote opportunities",

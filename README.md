@@ -64,7 +64,7 @@ Talent Market Scout Agent orchestrates a stateful, human-in-the-loop **LangGraph
 | **SQLite** | Session & checkpoint persistence | `ResearchStore` + `SqliteSaver` in `app/api/dependencies.py` |
 | **HTTPX** | Provider HTTP client | All 12 provider adapters with timeouts and `Retry-After` handling |
 | **React 19 + TypeScript + Vite** | Recruiter web dashboard | `frontend/src/` SPA with Tailwind CSS, React Router, Lucide icons, and Recharts |
-| **Pytest** | Automated verification | `tests/` (163 unit/API tests + 5 integration tests) |
+| **Pytest** | Automated verification | `tests/` (172 unit/API tests + 5 integration tests) |
 
 ---
 
@@ -204,9 +204,9 @@ graph.invoke(Command(resume={"action": "approve"}), config=config)
 To remain resilient against single-provider quota limits (`429 RESOURCE_EXHAUSTED`) or transient outages, [app/llm/provider_manager.py](app/llm/provider_manager.py) (`LLMProviderManager` and `FailoverChatModel`) implements ordered multi-provider failover across every LangGraph node:
 
 1. **Primary Provider (`gemini`)**: `QuotaAwareChatGoogleGenerativeAI` (`GEMINI_MODEL=gemini-2.5-flash`).
-2. **Backup Provider (`openrouter`)**: Optional `ChatOpenAI` pointed at `OPENROUTER_BASE_URL` (`https://openrouter.ai/api/v1`) when `OPENROUTER_API_KEY` and `OPENROUTER_MODEL` are configured.
-3. **Tertiary Provider (`openai`)**: Optional `ChatOpenAI` when `OPENAI_API_KEY` and `OPENAI_MODEL` are configured.
-4. **Deterministic Python Fallback**: If all configured LLM providers fail (or no LLM keys are set), each graph node falls back deterministically without crashing or inventing market metrics.
+2. **Secondary Provider (`openrouter`)**: Default backup provider (`LLM_FALLBACK_PROVIDERS=openrouter`) using `ChatOpenAI` pointed at `OPENROUTER_BASE_URL` (`https://openrouter.ai/api/v1`) when `OPENROUTER_API_KEY` and `OPENROUTER_MODEL` are configured.
+3. **Optional Provider (`openai`)**: Supported in code when explicitly enabled and configured with `OPENAI_API_KEY` and `OPENAI_MODEL`, but omitted from the default fallback chain.
+4. **Deterministic Python Fallback**: If all configured LLM providers fail (or no backup LLM keys are set), each graph node falls back deterministically without crashing or inventing market metrics.
 
 - **Automatic Failover & Compatibility**: `FailoverChatModel` overrides `_generate()`, `with_structured_output()`, and `bind_tools()` so structured Pydantic outputs and LangChain tool-calling fail over seamlessly across providers. Each provider is attempted at most once per call (after Gemini's fast-fail on 429), unconfigured providers are skipped without live startup probes, and API keys are redacted from all logs and errors.
 - **Cost Controls**: No backup providers are called when the primary succeeds, no live model health-check requests run at startup, and optional providers can be omitted completely.
@@ -251,7 +251,7 @@ flowchart LR
   - **Role**: Rejects unrelated role families (e.g., HR/Payroll/People Systems for Data Analyst; DevOps/QA/Support for Software Engineer).
   - **Seniority**: `classify_posting_seniority()` classifies `junior`, `mid`, `senior`, `staff_principal`, `lead_manager`, or `unknown`. Strict `Junior`, `Mid-level`, and `Senior` searches exclude mismatched levels and `unknown_seniority`.
   - **Work Mode**: Explicit `onsite` rejects `remote`; `hybrid` rejects `remote`-only and `onsite`-only; `remote` rejects `onsite`/`hybrid` and non-remote same-country physical jobs.
-  - **Geography**: Country/city targets accept `local_city`, `country_remote`, `worldwide_remote`, and physical `same_country` postings (for non-remote targets), while rejecting foreign-restricted remote jobs and `unknown` geography.
+  - **Geography**: Country/city targets accept `local_city` (Local City), `other_same_country` (Other City in Same Country, for non-remote targets), `country_remote`, and `worldwide_remote`, while rejecting foreign (`other_country`) and `unknown` geography.
   - **Deduplication ([app/services/deduplication.py](app/services/deduplication.py))**: Removes duplicates by normalized URL (stripping tracking query params), provider job ID, and `(title, company, location)` signature.
 
 ---
@@ -260,7 +260,7 @@ flowchart LR
 
 Implemented deterministically in [app/services/analytics.py](app/services/analytics.py):
 
-- **Demand**: Computes `unique_postings`, `top_employers`, `posting_date_distribution`, `geographic_breakdown` (`local_city`, `other_country`, `country_remote`, `worldwide_remote`, `unknown`), and `provider_counts`.
+- **Demand**: Computes `unique_postings`, `top_employers`, `posting_date_distribution`, `geographic_breakdown` (`local_city`, `other_same_country`, `other_country`, `country_remote`, `worldwide_remote`, `unknown`), and `provider_counts`.
 - **Compensation**:
   - Strictly separates **employer-disclosed** salaries from **algorithmically predicted** salaries (`salary_is_predicted`).
   - Never treats missing salaries as `0` and never combines different currencies or pay periods.
@@ -357,7 +357,7 @@ Implemented in [app/api/main.py](app/api/main.py), [app/api/routes/health.py](ap
 
 ## 17. Testing
 
-- **Latest Verified Backend Unit & API Suite** (`pytest -v -m "not integration"`): **`163 passed, 5 deselected`** (exit code `0`, verified at commit `130ca349053a1695c58a25836b8338c23af3da7e`).
+- **Latest Verified Backend Unit & API Suite** (`pytest -v -m "not integration"`): **`172 passed, 5 deselected`** (exit code `0`).
 - **Frontend Verification**: `npx.cmd tsc --noEmit` and `npm.cmd run build` passed prior to the backend-only quota reliability commit `130ca34` (no frontend files were changed in `130ca34`).
 - **Integration Suite** (`pytest -v -m integration`): Tests live public providers and live Gemini end-to-end calls separately from mocked unit/API tests. Live Gemini integration tests require available `GOOGLE_API_KEY` quota and fail with `429 RESOURCE_EXHAUSTED` when the free-tier daily quota (`500`/day) is exhausted.
 
@@ -370,7 +370,7 @@ talent-market-scout/
 ├── app/
 │   ├── api/            # FastAPI app, SQLite ResearchStore, routes, OpenAPI schemas
 │   ├── graph/          # StateGraph builder, AgentState, nodes, conditional routing
-│   ├── llm/            # QuotaAwareChatGoogleGenerativeAI wrapper
+│   ├── llm/            # QuotaAwareChatGoogleGenerativeAI & multi-provider failover (provider_manager.py)
 │   ├── schemas/        # Pydantic v2 models (HiringRequest, ClarityAssessment, SearchPlan, MarketAnalytics, MarketBrief)
 │   ├── services/       # 12 provider adapters, orchestrator, deduplication, analytics, market_brief
 │   ├── tools/          # LangChain @tool wrapper (create_search_jobs_tool)
@@ -380,7 +380,7 @@ talent-market-scout/
 ├── live_test_results/  # Recorded 5-scenario live provider outputs
 ├── samples/            # Official sample runs (clear & ambiguous/clarification)
 ├── scripts/            # CLI sample and live scenario runners
-├── tests/              # 163 unit/API tests + 5 integration tests
+├── tests/              # 172 unit/API tests + 5 integration tests
 ├── main.py             # Interactive CLI entrypoint
 ├── render.yaml         # Render Free single-service Blueprint
 ├── requirements.txt    # Python dependencies

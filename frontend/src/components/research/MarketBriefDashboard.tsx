@@ -47,13 +47,14 @@ interface MarketBriefDashboardProps {
 
 const GEO_LABELS: Record<string, string> = {
   local_city: 'Local City',
+  other_same_country: 'Other City in Same Country',
   other_country: 'Other Country',
   country_remote: 'Country-Eligible Remote',
   worldwide_remote: 'Worldwide Remote',
   unknown: 'Unknown Location',
 };
 
-const GEO_COLORS = ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#94a3b8'];
+const GEO_COLORS = ['#4f46e5', '#8b5cf6', '#0ea5e9', '#10b981', '#f59e0b', '#94a3b8'];
 
 const OUTLOOK_STYLES: Record<HiringOutlook, string> = {
   Favourable: 'border-emerald-200 bg-emerald-50 text-emerald-800',

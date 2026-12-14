@@ -149,6 +149,7 @@ def test_missing_keys_skip_optional_providers_without_crashing() -> None:
     settings_gemini_only = Settings(
         google_api_key="AIzaDummyKeyForUnitTestOnly12345",
         gemini_model="gemini-2.5-flash",
+        llm_fallback_providers=("openrouter", "openai"),
         openrouter_api_key="",
         openrouter_model="",
         openai_api_key="",
@@ -252,3 +253,33 @@ def test_all_providers_fail_triggers_deterministic_fallback_and_preserves_hitl()
     assert completed["market_brief"] is not None
     assert completed["market_brief"]["run_notes"]["postings_analysed"] == 1
     assert len(gem_fail.calls) == len(or_fail.calls) == len(oa_fail.calls)
+
+
+def test_default_failover_chain_is_gemini_then_openrouter_without_openai(
+    monkeypatch: Any,
+) -> None:
+    """Default config uses gemini -> openrouter without requiring or enabling OpenAI."""
+    from app.utils.config import load_settings
+
+    # Isolate from local .env so real developer credentials are never loaded.
+    monkeypatch.setattr("app.utils.config.load_dotenv", lambda *a, **kw: False)
+    for var in (
+        "LLM_PRIMARY_PROVIDER",
+        "LLM_FALLBACK_PROVIDERS",
+        "OPENROUTER_API_KEY",
+        "OPENROUTER_MODEL",
+        "OPENAI_API_KEY",
+        "OPENAI_MODEL",
+    ):
+        monkeypatch.delenv(var, raising=False)
+    monkeypatch.setenv("GOOGLE_API_KEY", "AIzaDummyKeyForUnitTestOnly12345")
+
+    settings = load_settings(require_api_key=False)
+    assert settings.llm_primary_provider == "gemini"
+    assert settings.llm_fallback_providers == ("openrouter",)
+
+    mgr = LLMProviderManager(settings=settings)
+    assert [name for name, _ in mgr.providers] == ["gemini"]
+    assert any("openrouter skipped" in r for r in mgr.skipped_reasons)
+    assert not any("openai" in r for r in mgr.skipped_reasons)
+

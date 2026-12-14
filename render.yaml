@@ -16,6 +16,16 @@ services:
         sync: false
       - key: GEMINI_MODEL
         value: gemini-2.5-flash
+      - key: LLM_PRIMARY_PROVIDER
+        value: gemini
+      - key: LLM_FALLBACK_PROVIDERS
+        value: openrouter
+      - key: LLM_TIMEOUT_SECONDS
+        value: 30
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: OPENROUTER_MODEL
+        sync: false
       - key: SCOUT_API_DB_PATH
         value: /tmp/scout_api.db
       - key: CORS_ALLOWED_ORIGINS

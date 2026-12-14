@@ -233,13 +233,20 @@ def _extract_target_country_and_city(target_location: str) -> tuple[Optional[str
 def classify_posting_geography(
     posting: JobPosting,
     target_location: str = "",
-) -> Literal["local_city", "other_country", "country_remote", "worldwide_remote", "unknown"]:
-    """Classify a posting into local_city, other_country, country_remote, worldwide_remote, or unknown."""
+) -> Literal[
+    "local_city",
+    "other_same_country",
+    "other_country",
+    "country_remote",
+    "worldwide_remote",
+    "unknown",
+]:
+    """Classify a posting into local_city, other_same_country, other_country, country_remote, worldwide_remote, or unknown."""
     loc_raw = (posting.location or "").strip()
     loc_lower = loc_raw.lower()
     mode_lower = (posting.work_mode or "").strip().lower()
 
-    if not loc_lower or loc_lower == "unspecified":
+    if not loc_lower or loc_lower in {"unspecified", "unknown", "n/a", "na", "tbd"}:
         return "unknown"
 
     is_remote = (
@@ -281,12 +288,12 @@ def classify_posting_geography(
         posting.source == "youth4work"
         or any(h in loc_lower for h in ("india", "pune", "bangalore", "bengaluru", "mumbai", "delhi", "hyderabad", "chennai", "karnataka", "maharashtra"))
     ):
-        return "other_country"
+        return "other_same_country"
 
     if target_country == "usa" and any(
         h in loc_lower for h in ("usa", "united states", "texas", "tx", "austin", "dallas", "houston", "california", "new york")
     ):
-        return "other_country"
+        return "other_same_country"
 
     return "other_country"
 

@@ -11,7 +11,7 @@ from dotenv import load_dotenv
 
 DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
 DEFAULT_LLM_PRIMARY_PROVIDER = "gemini"
-DEFAULT_LLM_FALLBACK_PROVIDERS: tuple[str, ...] = ("openrouter", "openai")
+DEFAULT_LLM_FALLBACK_PROVIDERS: tuple[str, ...] = ("openrouter",)
 DEFAULT_OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 DEFAULT_LLM_TIMEOUT_SECONDS = 30.0
 DEFAULT_YOUTH4WORK_BASE_URL = "https://mcp.youth4work.com"

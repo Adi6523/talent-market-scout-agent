@@ -767,7 +767,7 @@ def evaluate_posting_relevance(
                 f"Work-mode/geographic mismatch: non-remote posting '{posting.location}' does not satisfy Remote requirement.",
             )
 
-        if geo_class in ("local_city", "country_remote", "worldwide_remote"):
+        if geo_class in ("local_city", "other_same_country", "country_remote", "worldwide_remote"):
             return True, None
         if geo_class == "other_country" and is_same_country_posting(posting, target_location):
             return True, None

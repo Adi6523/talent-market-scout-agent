@@ -391,7 +391,14 @@ def search_planning_node(
         )
         return {"search_plan": plan.model_dump(), "errors": errors}
     except Exception as exc:
-        errors.append(f"search_planning_node fallback used: {exc}")
+        category, sanitized = _sanitize_llm_error(exc)
+        if category == "rate_limit_429":
+            errors.append(
+                "search_planning_node fallback used (rate_limit_429): "
+                "Gemini API daily quota or rate limit reached; proceeding with deterministic search plan."
+            )
+        else:
+            errors.append(f"search_planning_node fallback used ({category}): {sanitized}")
         return {"search_plan": fallback_plan.model_dump(), "errors": errors}
 
 

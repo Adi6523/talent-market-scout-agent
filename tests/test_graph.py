@@ -666,3 +666,137 @@ def test_search_agent_fallback_does_not_duplicate_executed_search_calls() -> Non
     ai_msg = out["messages"][-1]
     assert len(ai_msg.tool_calls) == 1
     assert ai_msg.tool_calls[0]["args"]["role"] == "BI Analyst"
+
+
+def test_search_planning_quota_error_sanitized_preserves_constraints_and_requires_approval() -> None:
+    """Quota 429 in search_planning_node sanitizes error, preserves constraints, and keeps approval gate."""
+    from langgraph.types import Command
+    from app.graph.builder import build_scout_graph
+    from app.graph.nodes import search_planning_node
+    from app.schemas.search_plan import SearchPlan
+
+    class _QuotaFailingPlanningLLM(FakeStructuredChatModel):
+        def with_structured_output(self, schema: Any, **kwargs: Any):
+            if schema is SearchPlan:
+                class _Fail:
+                    def invoke(self, _messages: Any) -> Any:
+                        raise RuntimeError(
+                            "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'quotaValue': '500'}} key=AIzaFakeSecretKey12345"
+                        )
+                return _Fail()
+            return super().with_structured_output(schema, **kwargs)
+
+    state = create_initial_state("Junior Software Engineer in Pune, India, Remote")
+    state["role"] = "Software Engineer"
+    state["location"] = "Pune, India"
+    state["seniority"] = "Junior"
+    state["work_mode"] = "remote"
+
+    # 1-3: Sanitized error, valid SearchPlan, preserved role/location/seniority/work_mode
+    plan_out = search_planning_node(state, llm=_QuotaFailingPlanningLLM(responses={}))
+    assert any("rate_limit_429" in err for err in plan_out["errors"])
+    assert all("AIzaFakeSecretKey12345" not in err and "quotaValue" not in err for err in plan_out["errors"])
+    validated_plan = SearchPlan.model_validate(plan_out["search_plan"])
+    assert validated_plan.original_role == "Software Engineer"
+    assert validated_plan.original_location == "Pune, India"
+    assert validated_plan.seniority == "Junior"
+    assert validated_plan.work_mode == "remote"
+
+    # 4-5: Human approval remains required, and deterministic MarketBrief works when Gemini fails
+    class _StubProvider(JobsProvider):
+        def search_jobs(self, query: JobSearchQuery) -> list[JobPosting]:
+            return [
+                JobPosting(
+                    title="Junior Software Engineer",
+                    company="PuneTech",
+                    location="India (Remote)",
+                    work_mode="remote",
+                    skills=["Python"],
+                    url="https://example.com/jr-1",
+                    source="youth4work",
+                )
+            ]
+
+    class _AllQuotaFailingLLM(FakeStructuredChatModel):
+        def with_structured_output(self, schema: Any, **kwargs: Any):
+            if schema in (HiringRequest, ClarityAssessment):
+                return super().with_structured_output(schema, **kwargs)
+            class _Fail:
+                def invoke(self, _messages: Any) -> Any:
+                    raise RuntimeError("429 RESOURCE_EXHAUSTED")
+            return _Fail()
+
+        def bind_tools(self, tools: Any, **kwargs: Any):
+            class _FailTools:
+                def invoke(self, _messages: Any) -> Any:
+                    raise RuntimeError("429 RESOURCE_EXHAUSTED")
+            return _FailTools()
+
+    llm = _AllQuotaFailingLLM(
+        responses={
+            HiringRequest: HiringRequest(
+                role="Software Engineer",
+                location="Pune, India",
+                seniority="Junior",
+                work_mode="remote",
+            ),
+            ClarityAssessment: ClarityAssessment(is_clear=True),
+        }
+    )
+    graph = build_scout_graph(
+        llm=llm,
+        checkpointer=MemorySaver(),
+        providers={"youth4work": _StubProvider()},
+        require_plan_approval=True,
+    )
+    cfg = create_thread_config("quota-fallback-e2e")
+    paused = graph.invoke(create_initial_state("Junior Software Engineer in Pune, India, Remote"), config=cfg)
+    assert "__interrupt__" in paused
+    assert paused["__interrupt__"][0].value["type"] == "search_plan_approval"
+
+    resumed = graph.invoke(Command(resume={"action": "approve"}), config=cfg)
+    assert resumed["market_brief"] is not None
+    assert resumed["market_brief"]["run_notes"]["postings_analysed"] == 1
+    assert "deterministic fallback" in " ".join(resumed.get("errors") or []).lower()
+
+
+def test_quota_aware_gemini_skips_retry_on_429_and_retries_transient_503(
+    monkeypatch: Any,
+) -> None:
+    """QuotaAwareChatGoogleGenerativeAI fails fast on 429 quota but retries transient 503 once."""
+    from langchain_core.messages import AIMessage, HumanMessage
+    from langchain_core.outputs import ChatGeneration, ChatResult
+    from langchain_google_genai import ChatGoogleGenerativeAI
+    from app.llm.gemini import QuotaAwareChatGoogleGenerativeAI
+
+    calls = {"count": 0}
+
+    def _fail_429(self: Any, messages: Any, **kwargs: Any) -> Any:
+        calls["count"] += 1
+        raise RuntimeError("429 RESOURCE_EXHAUSTED")
+
+    monkeypatch.setattr(ChatGoogleGenerativeAI, "_generate", _fail_429)
+    model = QuotaAwareChatGoogleGenerativeAI(
+        model="gemini-2.5-flash",
+        google_api_key="test-key",
+        max_retries=1,
+        transient_retries=1,
+        transient_retry_delay_seconds=0.0,
+    )
+    with pytest.raises(RuntimeError, match="429"):
+        model.invoke([HumanMessage(content="hi")])
+    assert calls["count"] == 1  # No retry on 429 daily quota
+
+    calls["count"] = 0
+
+    def _transient_then_ok(self: Any, messages: Any, **kwargs: Any) -> ChatResult:
+        calls["count"] += 1
+        if calls["count"] == 1:
+            raise RuntimeError("503 Service Unavailable")
+        return ChatResult(generations=[ChatGeneration(message=AIMessage(content="ok"))])
+
+    monkeypatch.setattr(ChatGoogleGenerativeAI, "_generate", _transient_then_ok)
+    res = model.invoke([HumanMessage(content="hi")])
+    assert res.content == "ok"
+    assert calls["count"] == 2  # Retried once on transient 503
+

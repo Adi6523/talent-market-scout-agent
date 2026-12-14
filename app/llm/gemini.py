@@ -2,14 +2,80 @@
 
 from __future__ import annotations
 
-from typing import Optional, Sequence
+import time
+from typing import Any, Optional, Sequence
 
+from langchain_core.callbacks import CallbackManagerForLLMRun
 from langchain_core.language_models.chat_models import BaseChatModel
+from langchain_core.messages import BaseMessage
+from langchain_core.outputs import ChatResult
 from langchain_core.runnables import Runnable
 from langchain_core.tools import BaseTool
 from langchain_google_genai import ChatGoogleGenerativeAI
 
 from app.utils.config import ConfigurationError, load_settings
+
+
+def is_quota_or_rate_limit_error(exc: Exception) -> bool:
+    """Return True when an exception indicates HTTP 429 or Gemini quota exhaustion."""
+    msg = str(exc).lower()
+    return any(
+        tok in msg
+        for tok in ("429", "resource_exhausted", "quota", "rate limit", "rate_limit")
+    )
+
+
+def is_transient_llm_error(exc: Exception) -> bool:
+    """Return True for recoverable transient transport/5xx errors, excluding quota exhaustion."""
+    if is_quota_or_rate_limit_error(exc):
+        return False
+    msg = str(exc).lower()
+    return any(
+        tok in msg
+        for tok in (
+            "500",
+            "502",
+            "503",
+            "504",
+            "timeout",
+            "timed out",
+            "unavailable",
+            "overloaded",
+            "connection",
+            "temporarily",
+        )
+    )
+
+
+class QuotaAwareChatGoogleGenerativeAI(ChatGoogleGenerativeAI):
+    """ChatGoogleGenerativeAI wrapper that fails fast on 429/quota while retrying transient errors."""
+
+    transient_retries: int = 1
+    transient_retry_delay_seconds: float = 0.5
+
+    def _generate(
+        self,
+        messages: list[BaseMessage],
+        stop: Optional[list[str]] = None,
+        run_manager: Optional[CallbackManagerForLLMRun] = None,
+        **kwargs: Any,
+    ) -> ChatResult:
+        attempts = max(1, 1 + self.transient_retries)
+        for attempt in range(attempts):
+            try:
+                return super()._generate(
+                    messages,
+                    stop=stop,
+                    run_manager=run_manager,
+                    **kwargs,
+                )
+            except Exception as exc:
+                if attempt + 1 < attempts and is_transient_llm_error(exc):
+                    if self.transient_retry_delay_seconds > 0:
+                        time.sleep(self.transient_retry_delay_seconds)
+                    continue
+                raise
+        raise RuntimeError("Unreachable retry loop termination")
 
 
 _UNSUPPORTED_MODEL_PREFIXES = (
@@ -67,11 +133,13 @@ def get_gemini_llm(
     settings = load_settings(require_api_key=True)
     selected_model = model.strip() if model and model.strip() else settings.gemini_model
 
-    llm = ChatGoogleGenerativeAI(
+    llm = QuotaAwareChatGoogleGenerativeAI(
         model=selected_model,
         google_api_key=settings.google_api_key,
         temperature=temperature,
-        max_retries=2,
+        # Disable SDK-level blind retries (which retry 429 daily quota); transient
+        # 5xx/timeout errors are retried selectively in QuotaAwareChatGoogleGenerativeAI.
+        max_retries=1,
     )
     verify_gemini_capabilities(llm, selected_model)
     return llm
